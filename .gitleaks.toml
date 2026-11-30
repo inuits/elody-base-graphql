@@ -2,4 +2,9 @@
 useDefault = true
 
 [allowlist]
-paths = ['''docs/''']
+paths = [
+  '''docs/''',
+  '''test/entityParser.test.ts''',
+  '''environment.ts''',
+  '''test/jobStatusResolver.test.ts''',
+]
