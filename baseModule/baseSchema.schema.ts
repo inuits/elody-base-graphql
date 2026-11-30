@@ -503,6 +503,7 @@ export const baseSchema = gql`
   type InputField {
     fieldName(input: String): String
     type: String!
+    selectedOptions: [Entity]
     validation(input: ValidationInput): Validation
     options: [DropdownOption]
     subFields: [SubField]

@@ -94,6 +94,11 @@ export const baseFragments = gql`
 
   fragment inputfieldBase on InputField {
     type
+    selectedOptions {
+      id
+      uuid
+      type
+    }
     options {
       icon
       label
