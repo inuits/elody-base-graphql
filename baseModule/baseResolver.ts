@@ -1607,6 +1607,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     lockedTooltip: async (_source, { input }, { dataSources }) => {
       return input ?? null;
     },
+    copyToClipboard: async (_source, { input }) => {
+      return input ?? false;
+    },
   },
   MarkdownViewerElement: {
     label: async (_source, { input }, { dataSources }) => {
