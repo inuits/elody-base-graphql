@@ -42,3 +42,8 @@ build-beta-job:
       else
           echo "Version exists, skipping."
       fi
+
+security-gitleaks-job:
+  script:
+    - gitleaks detect --source . --config .gitleaks.toml
+      --verbose --report-format junit --report-path gl-gitleaks-junit.xml
