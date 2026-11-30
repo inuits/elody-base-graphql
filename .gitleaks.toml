@@ -1,0 +1,10 @@
+[extend]
+useDefault = true
+
+[allowlist]
+paths = [
+  '''docs/''',
+  '''test/entityParser.test.ts''',
+  '''environment.ts''',
+  '''test/jobStatusResolver.test.ts''',
+]
