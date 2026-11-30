@@ -159,11 +159,10 @@ export const fetchRelationEntity = async (
   const entityType = relationEntityType || '';
   const collection = relationEntityType ? undefined : 'entities';
 
-  const liveEntity = await dataSources.CollectionAPI.getEntity(
+  const liveEntity = await dataSources.CollectionAPI.getRelationEntity(
     relation.key,
     entityType,
-    collection,
-    true
+    collection
   );
 
   const pointsToHistoryVersion =

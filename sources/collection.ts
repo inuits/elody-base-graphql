@@ -34,6 +34,10 @@ import {
   getMetadataItemValueByKey,
 } from '../helpers/helpers';
 import {
+  createBatchedEntityLoader,
+  type EntitiesByIds,
+} from './batchedEntityLoader';
+import {
   buildPermissionCacheKey,
   getCachedPermission,
   principalKeyFromToken,
@@ -58,6 +62,28 @@ export class CollectionAPI extends AuthRESTDataSource {
     this.environment.customization?.applicationLocale || 'en';
 
   private elodyUserPromise: Promise<Entity | undefined> | undefined;
+
+  private loadRelationEntity = createBatchedEntityLoader(
+    async (ids) => {
+      const data = await this.post<EntitiesByIds>(
+        `${Collection.Entities}/by-ids`,
+        { body: { ids } }
+      );
+      Object.values(data.results).forEach(setId);
+      return data;
+    },
+    (id) => this.getEntity(id, '', Collection.Entities, true)
+  );
+
+  getRelationEntity(id: string, type: string, _collection?: string) {
+    const collection = _collection ?? getEntityCollectionForType(type);
+    if (collection !== Collection.Entities)
+      return this.getEntity(id, type, _collection, true);
+    const idSplit = id.split('/');
+    return this.loadRelationEntity(
+      idSplit.length > 1 ? idSplit.slice(1).join('/') : id
+    );
+  }
 
   private async cachedPermissionCall<T>(
     keyParts: (string | undefined)[],
