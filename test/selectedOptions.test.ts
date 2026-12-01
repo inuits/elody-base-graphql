@@ -289,6 +289,36 @@ describe('buildSelectedOptionsRequest', () => {
     });
   });
 
+  it('derives the reverse relation from the searched item type like the fromRelationType resolver', () => {
+    const request = build({
+      type: 'dropdownMultiselectRelations',
+      entityType: 'genre',
+      advancedFilterInputForSearchingOptions: { item_types: ['genre'] },
+    });
+    expect(request?.advancedFilterInputs).toStrictEqual([
+      {
+        type: 'selection',
+        key: ['elody:1|relations.isGenreFor.key'],
+        value: ['PR-000001'],
+        match_exact: true,
+      },
+    ]);
+  });
+
+  it('derives the reverse relation for the relation filter next to option filters', () => {
+    const request = build({
+      type: 'dropdownMultiselectRelations',
+      entityType: 'genre',
+      advancedFilterInputForSearchingOptions: { item_types: ['genre'] },
+      advancedFilterInputForRetrievingOptions: [
+        { type: 'type', value: 'genre' },
+      ],
+    });
+    expect(request?.advancedFilterInputs[1]).toMatchObject({
+      key: ['elody:1|relations.isGenreFor.key'],
+    });
+  });
+
   it('leaves it to the PWA when a filter depends on the edit form', () => {
     expect(
       build({
