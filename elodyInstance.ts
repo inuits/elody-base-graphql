@@ -259,6 +259,7 @@ export class ElodyInstance {
             customPermissions: this.assembled.permissions,
             customFormatters: this.assembled.formatters,
             customFilterMatchers: this.assembled.filterMatchers,
+            validationRules: this.assembled.validationRules,
             session,
             parentEntityId: req.headers['x-parent-entity-id'] as string,
           };

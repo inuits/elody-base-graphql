@@ -9,6 +9,7 @@ import {
 import { GraphqlAPI } from './sources/graphql';
 import { HistoryServiceAPI } from './sources/historyService';
 import { AuthRESTDataSource } from './auth/AuthRESTDataSource';
+import type { ValidationRulesRegistry } from './helpers/validationRules';
 
 export interface OptionalDataSources {
   CollectionAPI?: CollectionAPI;
@@ -30,6 +31,7 @@ export interface ContextValue {
   customPermissions: { [key: string]: PermissionRequestInfo };
   customFormatters: FormattersConfig;
   customFilterMatchers?: Record<string, string[]>;
+  validationRules?: ValidationRulesRegistry;
   parentEntityId?: string;
 }
 type Filters = {

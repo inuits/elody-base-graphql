@@ -108,8 +108,6 @@ describe('ValidationParser', () => {
         value: ['required', 'regex', 'has_required_relation'],
         customValue: null,
         fastValidationMessage: null,
-        required_if: null,
-        available_if: null,
         has_required_relation: {
           relationType: 'hasMedia',
           amount: 1,
@@ -134,8 +132,6 @@ describe('ValidationParser', () => {
         value: ['required', 'regex', 'has_min_max_amount_of_relations'],
         customValue: null,
         fastValidationMessage: null,
-        required_if: null,
-        available_if: null,
         has_required_relation: null,
         has_min_max_amount_of_relations: {
           relationType: 'hasMedia',
@@ -151,50 +147,12 @@ describe('ValidationParser', () => {
 });
 
 describe('ValidationParser - Complex Validation Objects', () => {
-  describe('Conditional parsing (required_if, available_if)', () => {
-    it('should parse required_if with field and value', () => {
-      const result = parseValidationRulesString(
-        'required_if:field=status,value=active'
+  describe('Conditional rules', () => {
+    it('rejects required_if and available_if, which are no longer supported', () => {
+      expect(() => parseValidationRulesString('required_if:field=status,value=active')).toThrow(
+        /required_if/
       );
-      expect(result.required_if).toEqual({
-        field: 'status',
-        value: 'active',
-        ifAnyValue: false,
-      });
-    });
-
-    it('should parse required_if with field only (ifAnyValue=true)', () => {
-      const result = parseValidationRulesString('required_if:fieldName');
-      expect(result.required_if).toEqual({
-        field: 'fieldName',
-        ifAnyValue: true,
-      });
-    });
-
-    it('should parse required_if with explicit ifAnyValue', () => {
-      const result = parseValidationRulesString(
-        'required_if:field=status,ifAnyValue=true'
-      );
-      expect(result.required_if).toEqual({
-        field: 'status',
-        ifAnyValue: true,
-      });
-    });
-
-    it('should parse available_if with field and value', () => {
-      const result = parseValidationRulesString(
-        'available_if:field=type,value=editable'
-      );
-      expect(result.available_if).toEqual({
-        field: 'type',
-        value: 'editable',
-        ifAnyValue: false,
-      });
-    });
-
-    it('should return null for invalid conditional format', () => {
-      const result = parseValidationRulesString('required_if:invalid');
-      expect(result.required_if).toBeNull();
+      expect(() => parseValidationRulesString('available_if:type')).toThrow(/available_if/);
     });
   });
 
@@ -331,17 +289,12 @@ describe('ValidationParser - Complex Validation Objects', () => {
   describe('Combined rules with complex validations', () => {
     it('should parse multiple rules including complex validations', () => {
       const rulesString =
-        'required|alpha|required_if:field=status,value=active|has_required_relation:relationType=parent,amount=1';
+        'required|alpha|has_required_relation:relationType=parent,amount=1';
       const result = parseValidationRulesString(rulesString);
 
       expect(result.value).toContain(ValidationRules.Required);
       expect(result.value).toContain(ValidationRules.Alpha);
       expect(result.value).toContain(ValidationRules.HasRequiredRelation);
-      expect(result.required_if).toEqual({
-        field: 'status',
-        value: 'active',
-        ifAnyValue: false,
-      });
       expect(result.has_required_relation).toEqual({
         relationType: 'parent',
         amount: 1,
@@ -355,8 +308,6 @@ describe('ValidationParser - Complex Validation Objects', () => {
       expect(result.value).toContain(ValidationRules.CustomValue);
       expect(result.customValue).toBe('test');
       expect(result.fastValidationMessage).toBeNull();
-      expect(result.required_if).toBeNull();
-      expect(result.available_if).toBeNull();
       expect(result.has_required_relation).toBeNull();
       expect(result.has_one_of_required_relations).toBeNull();
       expect(result.has_one_of_required_metadata).toBeNull();

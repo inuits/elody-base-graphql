@@ -74,6 +74,7 @@ import { TranscodeService } from './sources/transcode';
 import { saveEntityRelations } from './resolvers/saveEntityRelations';
 
 export { ElodyInstance, defineElodyModule, requireSettings };
+export type { ValidationRulesRegistry } from './helpers/validationRules';
 export type {
   ElodyInstanceOptions,
   ElodyModule,

@@ -4,15 +4,12 @@ import {
   MinMaxAmountOfRelationsValidationInput,
   RequiredOneOfRelationValidationInput,
   RequiredOneOfMetadataValidationInput,
-  ConditionalInput,
 } from '../generated-types/type-defs';
 
 export interface ParsedValidationRules {
   value: ValidationRules[];
   customValue?: string | null;
   fastValidationMessage?: string | null;
-  required_if?: ConditionalInput | null;
-  available_if?: ConditionalInput | null;
   has_required_relation?: RequiredRelationValidationInput | null;
   has_min_max_amount_of_relations?: MinMaxAmountOfRelationsValidationInput | null;
   has_one_of_required_relations?: RequiredOneOfRelationValidationInput | null;
@@ -32,8 +29,6 @@ export const parseValidationRulesString = (
     value: rules,
     customValue: null,
     fastValidationMessage: null,
-    required_if: null,
-    available_if: null,
     has_required_relation: null,
     has_min_max_amount_of_relations: null,
     has_one_of_required_relations: null,
@@ -67,12 +62,8 @@ export const parseValidationRulesString = (
           break;
 
         case 'required_if':
-          result.required_if = parseConditional(params);
-          break;
-
         case 'available_if':
-          result.available_if = parseConditional(params);
-          break;
+          throw new Error(`${ruleName} is no longer supported`);
 
         case 'has_required_relation':
           result.has_required_relation =
@@ -157,54 +148,6 @@ const isolateRegexRules = (
   });
 
   return [sanitizedString, placeholderMap];
-};
-
-const parseConditional = (params: string): ConditionalInput | null => {
-  try {
-    // Expected formats:
-    // 1. "field=value" or "field=value,ifAnyValue=true"
-    // 2. "fieldName" (which means ifAnyValue=true)
-    // 3. "field=fieldName,value=someValue,ifAnyValue=false"
-
-    if (!params || params.trim() === 'invalid') {
-      return null;
-    }
-
-    const parts = params.split(',').map((p) => p.trim());
-    const result: ConditionalInput = {
-      field: '',
-      ifAnyValue: false,
-    };
-
-    let hasValidField = false;
-
-    for (const part of parts) {
-      if (part.includes('=')) {
-        const [key, value] = part.split('=', 2);
-        const trimmedKey = key.trim();
-        const trimmedValue = value.trim();
-
-        if (trimmedKey === 'field') {
-          result.field = trimmedValue;
-          hasValidField = true;
-        } else if (trimmedKey === 'value') {
-          result.value = trimmedValue;
-        } else if (trimmedKey === 'ifAnyValue') {
-          result.ifAnyValue = trimmedValue.toLowerCase() === 'true';
-        }
-      } else {
-        if (!hasValidField && part && part !== 'invalid') {
-          result.field = part;
-          result.ifAnyValue = true;
-          hasValidField = true;
-        }
-      }
-    }
-
-    return hasValidField && result.field ? result : null;
-  } catch (error) {
-    return null;
-  }
 };
 
 const parseRequiredRelationValidation = (

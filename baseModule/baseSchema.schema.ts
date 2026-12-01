@@ -2,6 +2,7 @@ import { gql } from 'graphql-modules';
 
 export const baseSchema = gql`
   scalar JSON
+  scalar ValidationRule
   # Generic
   enum RouteNames {
     Home
@@ -374,18 +375,6 @@ export const baseSchema = gql`
     actionProgressIndicator: ActionProgress
   }
 
-  type Conditional {
-    field: String!
-    value: String
-    ifAnyValue: Boolean!
-  }
-
-  input ConditionalInput {
-    field: String!
-    value: String
-    ifAnyValue: Boolean
-  }
-
   type VisibleIf {
     dependsOn: String!
     values: [String!]!
@@ -396,66 +385,37 @@ export const baseSchema = gql`
     values: [String!]!
   }
 
-  type RequiredRelationValidation {
-    relationType: String!
-    amount: Int!
-    exact: Boolean
-  }
   input RequiredRelationValidationInput {
     relationType: String!
     amount: Int!
     exact: Boolean
   }
 
-  type MinMaxAmountOfRelationsValidation {
-    relationType: String!
-    min: Int!
-    max: Int!
-  }
   input MinMaxAmountOfRelationsValidationInput {
     relationType: String!
     min: Int!
     max: Int!
   }
 
-  type RequiredOneOfRelationValidation {
-    relationTypes: [String!]!
-    amount: Int!
-  }
   input RequiredOneOfRelationValidationInput {
     relationTypes: [String!]!
     amount: Int!
   }
 
-  type RequiredOneOfMetadataValidation {
-    includedMetadataFields: [String!]!
-    amount: Int!
-  }
   input RequiredOneOfMetadataValidationInput {
     includedMetadataFields: [String!]!
     amount: Int!
   }
 
   type Validation {
-    value: [ValidationRules]
-    customValue: String
+    value: [String!]!
     fastValidationMessage: String
-    required_if: Conditional
-    available_if: Conditional
-    has_required_relation: RequiredRelationValidation
-    has_min_max_amount_of_relations: MinMaxAmountOfRelationsValidation
-    has_one_of_required_relations: RequiredOneOfRelationValidation
-    has_one_of_required_metadata: RequiredOneOfMetadataValidation
-    regex: String
-    rules: String
   }
 
   input ValidationInput {
-    value: [ValidationRules]
+    value: [ValidationRule]
     customValue: String
     fastValidationMessage: String
-    required_if: ConditionalInput
-    available_if: ConditionalInput
     has_required_relation: RequiredRelationValidationInput
     has_min_max_amount_of_relations: MinMaxAmountOfRelationsValidationInput
     has_one_of_required_relations: RequiredOneOfRelationValidationInput
@@ -2864,7 +2824,7 @@ export const baseSchema = gql`
       id: String!
       entityType: String!
     ): [PermissionMapping!]!
-    GetDynamicForm: Form!
+    GetDynamicForm(entityType: String): Form!
     GetRepetitiveForm: RepetitiveForm
     GeoFilterForMap: AdvancedFilters
     FilterMatcherMapping(keys: [String!]): [FilterMatchers!]!

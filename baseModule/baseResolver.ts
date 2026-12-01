@@ -18,7 +18,20 @@ import {
 } from '../resolvers/entitiesResolver';
 import { resolveJobStatusForEntity } from '../resolvers/jobStatusResolver';
 import { evaluateMetadataConditions } from '../resolvers/contextMenuResolver';
-import { commentsEnabled, jsonBulkEditEnabled } from '../environment';
+import {
+  commentsEnabled,
+  getCurrentEnvironment,
+  jsonBulkEditEnabled,
+} from '../environment';
+import {
+  getFieldValidation,
+  isRegistryOptOut,
+  isRequiredFilter,
+  mergeValidations,
+  normalizeValidation,
+  validationRuleScalar,
+  withExplicitMetadataKey,
+} from '../helpers/validationRules';
 import {
   evaluateAdvancedPermission,
   filterPermittedOptions,
@@ -57,7 +70,6 @@ import {
   ColumnSizes,
   CopyFromParentConfig,
   CopyValueFromParentIntialValues,
-  Conditional,
   ContextMenuActions,
   ContextMenuElodyAction,
   ContextMenuElodyActionEnum,
@@ -130,7 +142,6 @@ import {
   UploadFieldType,
   ValueMapping,
   Validation,
-  ValidationRules,
   ViewModes,
   WindowElement,
   WindowElementPanel,
@@ -147,6 +158,7 @@ import {
   Operator,
   AdvancedFilterInputType,
   LookupInputType,
+  Matchers,
   AutocompleteSelectionOptions,
   MapFeatureMetadata,
   ContextMenuCustomAction,
@@ -217,7 +229,6 @@ import {
 } from '../resolvers/mapComponentResolver';
 import { getWithDefaultFormatters } from '../utilities/elodyMetadataFormatters';
 import { CollectionAPIMediaFile } from '../types/collectionAPITypes';
-import { parseValidationRulesString } from '../utilities/validationParser';
 import { defaultMatchers } from '../sources/filtersMatchers';
 
 const resolvePermittedElement = async (
@@ -235,6 +246,7 @@ const resolvePermittedElement = async (
 };
 
 export const baseResolver: Resolvers<ContextValue> = {
+  ValidationRule: validationRuleScalar,
   StringOrInt: new GraphQLScalarType({
     name: 'StringOrInt',
     description: 'A String or an Int union type',
@@ -638,8 +650,8 @@ export const baseResolver: Resolvers<ContextValue> = {
     ) => {
       return {} as WindowElement;
     },
-    GetDynamicForm: async (_source: any, _args, { dataSources }) => {
-      return {} as Form;
+    GetDynamicForm: async (_source: any, { entityType }) => {
+      return (entityType ? { validationEntityType: entityType } : {}) as Form;
     },
     GetRepetitiveForm: async (_source: any, _args, { dataSources }) => {
       return {} as RepetitiveForm;
@@ -668,8 +680,8 @@ export const baseResolver: Resolvers<ContextValue> = {
     EntityTypeFilters: async (_source, { type }) => {
       return {
         type,
-        advancedFilters: {},
-      } as Entity;
+        advancedFilters: { entityType: type },
+      } as unknown as Entity;
     },
     FilterOptions: async (
       _source,
@@ -1715,8 +1727,8 @@ export const baseResolver: Resolvers<ContextValue> = {
     info: async (parent: unknown, {}, { dataSources }) => {
       return parent as PanelInfo;
     },
-    metaData: async (parent: unknown, {}, { dataSources }) => {
-      return parent as PanelMetaData;
+    metaData: async (parent: any, _args, _context, info) => {
+      return withExplicitMetadataKey(parent, info) as PanelMetaData;
     },
     relation: async (parent: any, {}, { dataSources }) => {
       try {
@@ -1821,8 +1833,17 @@ export const baseResolver: Resolvers<ContextValue> = {
     linkText: async (_source, { input }, { dataSources }) => {
       return input;
     },
-    inputField: async (parent: any, { type }, { dataSources }) => {
-      return baseFields[type] && { ...baseFields[type], __entity: parent };
+    inputField: async (parent: any, { type }, _context, info) => {
+      const baseField = baseFields[type];
+      if (!baseField) return baseField;
+      return {
+        ...baseField,
+        __entity: parent,
+        validationContext: {
+          entityType: parent?.validationEntityType ?? parent?.type,
+          key: parent?.validationKey ?? info?.path?.prev?.key,
+        },
+      };
     },
     nonEditableField: async (parent: any, { input }, { dataSources }) => {
       return input !== undefined ? input : false;
@@ -2587,8 +2608,8 @@ export const baseResolver: Resolvers<ContextValue> = {
     },
   },
   FormFields: {
-    metaData: async (parent: any, {}, { dataSources }) => {
-      return parent as PanelMetaData;
+    metaData: async (parent: any, _args, _context, info) => {
+      return withExplicitMetadataKey(parent, info) as PanelMetaData;
     },
     uploadContainer: async (parent: any, {}, { dataSources }) => {
       return parent as UploadContainer;
@@ -2611,18 +2632,14 @@ export const baseResolver: Resolvers<ContextValue> = {
     type: async (parent, _args, { dataSources }) => {
       return parent.type;
     },
-    validation: async (parent, { input }, { dataSources }) => {
-      if (!parent.validation && !input) return null;
-
-      let inputWithRules;
-      if (parent.validation) inputWithRules = parent.validation as any;
-      else inputWithRules = input as any;
-
-      if (inputWithRules.rules && typeof inputWithRules.rules === 'string') {
-        const validation = parseValidationRulesString(inputWithRules.rules);
-        return validation as Validation;
-      }
-      return inputWithRules as Validation;
+    validation: async (parent: any, { input }, { validationRules }) => {
+      const queryInput = parent.validation ?? input;
+      const { entityType, key } = parent.validationContext ?? {};
+      return mergeValidations(
+        normalizeValidation(queryInput),
+        getFieldValidation(validationRules, entityType, key),
+        isRegistryOptOut(queryInput)
+      );
     },
     options: async (parent, _args, { dataSources }) => {
       return parent['options'] || [];
@@ -2777,28 +2794,6 @@ export const baseResolver: Resolvers<ContextValue> = {
     },
     isCandidateList: async (parent: any, _args: any) => {
       return parent.isCandidateList ?? false;
-    },
-  },
-  Validation: {
-    value: async (parent: any, _args: any) => {
-      return parent.value as ValidationRules[];
-    },
-    required_if: async (parent: any, _args: any) => {
-      return parent.required_if as Conditional;
-    },
-    available_if: async (parent: any, _args: any) => {
-      return parent.available_if as Conditional;
-    },
-  } as any,
-  Conditional: {
-    value: async (parent, _args, { dataSources }) => {
-      return parent.value as string;
-    },
-    field: async (parent, _args, { dataSources }) => {
-      return parent.field;
-    },
-    ifAnyValue: async (parent, _args, { dataSources }) => {
-      return parent.ifAnyValue || false;
     },
   },
   ContextMenuActions: {
@@ -3101,6 +3096,20 @@ export const baseResolver: Resolvers<ContextValue> = {
       },
       resolverContext
     ) => {
+      const validationRules = resolverContext?.validationRules;
+      const ownerEntityType = (_source as { entityType?: string })?.entityType;
+      const isRequired =
+        !allowedMatchers &&
+        defaultMatcher !== Matchers.AnyMatcher &&
+        defaultMatcher !== Matchers.NoneMatcher &&
+        !!ownerEntityType &&
+        !!validationRules?.[ownerEntityType] &&
+        isRequiredFilter(
+          validationRules,
+          ownerEntityType,
+          key,
+          getCurrentEnvironment().features.simpleSearch?.clientKeyFormat
+        );
       if (can?.length) {
         const permitted = await evaluateAdvancedPermission(
           can[0] as string,
@@ -3142,7 +3151,12 @@ export const baseResolver: Resolvers<ContextValue> = {
         bucket,
         includeDefaultValuesFromIntialValues,
         defaultMatcher,
-        allowedMatchers,
+        allowedMatchers: isRequired
+          ? Object.values(Matchers).filter(
+              (matcher) =>
+                matcher !== Matchers.AnyMatcher && matcher !== Matchers.NoneMatcher
+            )
+          : allowedMatchers,
         matchersType,
         matcherLabels,
       };

@@ -8,6 +8,7 @@ import type {
 } from '../generated-types/type-defs';
 import type { FormattersConfig, TypeUrlMapping } from '../types';
 import type { Environment } from '../types/environmentTypes';
+import { mergeValidationRules, type ValidationRulesRegistry } from './validationRules';
 import type { AuthRESTDataSource } from '../auth/AuthRESTDataSource';
 
 export type ElodyDataSourceClass = new (options: {
@@ -43,6 +44,7 @@ export interface ElodyModule {
   typeUrlMapping: TypeUrlMapping;
   typePillLabelMapping: { [type: string]: string[] };
   filterMatchers: { [key: string]: string[] };
+  validationRules: ValidationRulesRegistry;
   initialize: (environment: Environment) => void;
 }
 
@@ -64,6 +66,7 @@ export const defineElodyModule = (
   typeUrlMapping: { mapping: {}, reverseMapping: {} },
   typePillLabelMapping: {},
   filterMatchers: {},
+  validationRules: {},
   initialize: () => {},
   ...definition,
 });
@@ -109,6 +112,9 @@ export const assembleElodyModules = (
   typeCollectionMapping: mergeKeyed(modules, (module) => module.typeCollectionMapping),
   typePillLabelMapping: mergeKeyed(modules, (module) => module.typePillLabelMapping),
   filterMatchers: mergeKeyed(modules, (module) => module.filterMatchers),
+  validationRules: mergeValidationRules(
+    modules.map((module) => module.validationRules)
+  ),
   typeUrlMapping: {
     mapping: mergeKeyed(modules, (module) => module.typeUrlMapping.mapping),
     reverseMapping: mergeKeyed(

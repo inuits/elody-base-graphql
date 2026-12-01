@@ -10,37 +10,7 @@ export const baseFragments = gql`
 
   fragment validation on Validation {
     value
-    customValue
     fastValidationMessage
-    required_if {
-      field
-      value
-      ifAnyValue
-    }
-    available_if {
-      field
-      value
-      ifAnyValue
-    }
-    has_required_relation {
-      relationType
-      amount
-      exact
-    }
-    has_min_max_amount_of_relations {
-      relationType
-      min
-      max
-    }
-    has_one_of_required_relations {
-      relationTypes
-      amount
-    }
-    has_one_of_required_metadata {
-      includedMetadataFields
-      amount
-    }
-    regex
   }
 
   fragment advancedFilter on AdvancedFilter {
