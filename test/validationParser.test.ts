@@ -149,10 +149,12 @@ describe('ValidationParser', () => {
 describe('ValidationParser - Complex Validation Objects', () => {
   describe('Conditional rules', () => {
     it('rejects required_if and available_if, which are no longer supported', () => {
-      expect(() => parseValidationRulesString('required_if:field=status,value=active')).toThrow(
-        /required_if/
+      expect(() =>
+        parseValidationRulesString('required_if:field=status,value=active')
+      ).toThrow(/required_if/);
+      expect(() => parseValidationRulesString('available_if:type')).toThrow(
+        /available_if/
       );
-      expect(() => parseValidationRulesString('available_if:type')).toThrow(/available_if/);
     });
   });
 

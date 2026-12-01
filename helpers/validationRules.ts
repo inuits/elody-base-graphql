@@ -3,17 +3,20 @@ import {
   GraphQLResolveInfo,
   GraphQLScalarType,
   Kind,
+  SelectionNode,
   SelectionSetNode,
   valueFromASTUntyped,
 } from 'graphql';
-import { ValidationInput, ValidationRules } from '../generated-types/type-defs';
+import {
+  Matchers,
+  ValidationInput,
+  ValidationRules,
+} from '../generated-types/type-defs';
 import { parseValidationRulesString } from '../utilities/validationParser';
 
 export type ValidationRulesRegistry = {
   [entityType: string]: { [metadataKey: string]: ValidationInput };
 };
-
-export type ValidationContext = { entityType?: string; key?: string };
 
 // What the frontend receives: one entry per rule, parameters included,
 // e.g. "required", "regex:/^[0-9]+$/", "between:-180,180".
@@ -27,9 +30,24 @@ const METADATA_KEY_PLACEHOLDER = '$metadata_key';
 
 // The vee-validate rules the PWA registers next to our own ValidationRules.
 const VEE_VALIDATE_RULES = [
-  'between', 'confirmed', 'digits', 'dimensions', 'ext', 'image', 'integer',
-  'is', 'is_not', 'length', 'max', 'max_value', 'mimes', 'min', 'min_value',
-  'not_one_of', 'one_of', 'size',
+  'between',
+  'confirmed',
+  'digits',
+  'dimensions',
+  'ext',
+  'image',
+  'integer',
+  'is',
+  'is_not',
+  'length',
+  'max',
+  'max_value',
+  'mimes',
+  'min',
+  'min_value',
+  'not_one_of',
+  'one_of',
+  'size',
 ];
 const KNOWN_RULE_NAMES = new Set<string>([
   ...Object.values(ValidationRules),
@@ -57,40 +75,67 @@ export const validationRuleScalar = new GraphQLScalarType({
   },
 });
 
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const ruleWithSettings = (rule: string, input: any): string[] => {
+// Relation rules carry their settings as one ":"-separated parameter, which is
+// what their validators in the PWA read.
+const withParameters = (rule: string, ...parameters: unknown[]): string =>
+  [rule, ...parameters].join(':');
+
+// Converts a rule written with separate settings fields (the old notation) into
+// rule strings that carry their parameters.
+const toRuleStrings = (rule: string, legacyInput: any): string[] => {
   switch (rule) {
     case ValidationRules.Regex:
-      return input.regex ? [`regex:${input.regex}`] : [];
+      if (!legacyInput.regex) return [];
+      return [withParameters(rule, legacyInput.regex)];
     case ValidationRules.CustomValue:
-      return (input.customValue ?? '')
+      return (legacyInput.customValue ?? '')
         .split('|')
         .map((part: string) => part.trim())
         .filter(Boolean);
     case ValidationRules.HasRequiredRelation: {
-      const settings = input.has_required_relation;
+      const settings = legacyInput.has_required_relation;
       if (!settings) return [rule];
-      return [`${rule}:${settings.amount ?? 1}:${settings.relationType}:${settings.exact ?? false}`];
+      const { amount = 1, relationType, exact = false } = settings;
+      return [withParameters(rule, amount, relationType, exact)];
     }
     case ValidationRules.HasMinMaxAmountOfRelations: {
-      const settings = input.has_min_max_amount_of_relations;
+      const settings = legacyInput.has_min_max_amount_of_relations;
       if (!settings) return [rule];
-      return [`${rule}:${settings.relationType}:${settings.min ?? ''}:${settings.max ?? ''}`];
+      const { relationType, min = '', max = '' } = settings;
+      return [withParameters(rule, relationType, min, max)];
     }
     case ValidationRules.HasOneOfRequiredRelations: {
-      const settings = input.has_one_of_required_relations;
+      const settings = legacyInput.has_one_of_required_relations;
       if (!settings) return [rule];
-      return [`${rule}:${settings.amount ?? 1}:${settings.relationTypes.join(':')}`];
+      const { amount = 1, relationTypes } = settings;
+      return [withParameters(rule, amount, ...relationTypes)];
     }
     case ValidationRules.HasOneOfRequiredMetadata: {
-      const settings = input.has_one_of_required_metadata;
+      const settings = legacyInput.has_one_of_required_metadata;
       if (!settings) return [rule];
-      return [`${rule}:${settings.amount ?? 1}:${settings.includedMetadataFields.join(':')}`];
+      const { amount = 1, includedMetadataFields } = settings;
+      return [withParameters(rule, amount, ...includedMetadataFields)];
     }
     default:
       return [rule];
   }
+};
+
+const toList = (value: unknown): string[] => {
+  if (Array.isArray(value)) return value;
+  if (value) return [value as string];
+  return [];
+};
+
+const withMessage = (
+  value: string[],
+  fastValidationMessage?: string | null
+): FlatValidation => {
+  if (!fastValidationMessage) return { value };
+  return { value, fastValidationMessage };
 };
 
 // Accepts every input form we have supported (rules strings, enum lists with
@@ -100,26 +145,31 @@ export const normalizeValidation = (
 ): FlatValidation | undefined => {
   if (!input) return undefined;
   const { rules } = input as ValidationInput;
-  const source: any = typeof rules === 'string' ? parseValidationRulesString(rules) : input;
-  const value = [
-    ...new Set(
-      (Array.isArray(source.value) ? source.value : source.value ? [source.value] : [])
-        .flatMap((rule: string) => ruleWithSettings(rule, source))
-    ),
-  ] as string[];
-  return source.fastValidationMessage
-    ? { value, fastValidationMessage: source.fastValidationMessage }
-    : { value };
+  const validationInput: any =
+    typeof rules === 'string' ? parseValidationRulesString(rules) : input;
+  const ruleStrings = toList(validationInput.value).flatMap((rule) =>
+    toRuleStrings(rule, validationInput)
+  );
+  return withMessage(
+    [...new Set(ruleStrings)],
+    validationInput.fastValidationMessage
+  );
 };
 
 export const metadataKeyFromFilterKey = (
   filterKey: string,
   clientKeyFormats?: string[]
 ): string | undefined => {
-  const formats = clientKeyFormats?.length ? clientKeyFormats : DEFAULT_CLIENT_KEY_FORMATS;
+  const formats = clientKeyFormats?.length
+    ? clientKeyFormats
+    : DEFAULT_CLIENT_KEY_FORMATS;
   for (const format of formats) {
-    const [prefix, suffix] = format.split(METADATA_KEY_PLACEHOLDER).map(escapeRegExp);
-    const match = filterKey.match(new RegExp(`^${prefix}([^.|]+)${suffix ?? ''}$`));
+    const [prefix, suffix] = format
+      .split(METADATA_KEY_PLACEHOLDER)
+      .map(escapeRegExp);
+    const match = filterKey.match(
+      new RegExp(`^${prefix}([^.|]+)${suffix ?? ''}$`)
+    );
     if (match) return match[1];
   }
   return undefined;
@@ -134,18 +184,33 @@ export const getFieldValidation = (
   return normalizeValidation(registry?.[entityType]?.[key]);
 };
 
+// "Has a value" / "has no value" say nothing about a field that is always filled.
+const EMPTINESS_MATCHERS: string[] = [
+  Matchers.AnyMatcher,
+  Matchers.NoneMatcher,
+];
+
+export const MATCHERS_FOR_REQUIRED_FIELDS = Object.values(Matchers).filter(
+  (matcher) => !EMPTINESS_MATCHERS.includes(matcher)
+);
+
+export const isEmptinessMatcher = (matcher?: string | null): boolean =>
+  !!matcher && EMPTINESS_MATCHERS.includes(matcher);
+
+// clientKeyFormats is read lazily: most filters belong to a type without
+// registry rules and never need it.
 export const isRequiredFilter = (
   registry: ValidationRulesRegistry | undefined,
   entityType: string | undefined,
   filterKey: unknown,
-  clientKeyFormats?: string[]
+  getClientKeyFormats: () => string[] | undefined
 ): boolean => {
-  const keys = (Array.isArray(filterKey) ? filterKey : [filterKey]).filter(
-    (key): key is string => typeof key === 'string'
-  );
-  if (!entityType || !keys.length) return false;
-  return keys.every((filterKeyPart) => {
-    const metadataKey = metadataKeyFromFilterKey(filterKeyPart, clientKeyFormats);
+  if (!entityType || !registry?.[entityType]) return false;
+  const keys = toList(filterKey).filter((key) => typeof key === 'string');
+  if (!keys.length) return false;
+  const clientKeyFormats = getClientKeyFormats();
+  return keys.every((key) => {
+    const metadataKey = metadataKeyFromFilterKey(key, clientKeyFormats);
     const validation = getFieldValidation(registry, entityType, metadataKey);
     return !!validation?.value.includes(ValidationRules.Required);
   });
@@ -156,7 +221,7 @@ export const isRequiredFilter = (
 // rule whose setting is missing, normalizes to an empty list too.
 export const isRegistryOptOut = (input?: ValidationInput | null): boolean =>
   !!input &&
-  typeof (input as ValidationInput).rules !== 'string' &&
+  typeof input.rules !== 'string' &&
   Array.isArray(input.value) &&
   !input.value.length;
 
@@ -174,11 +239,15 @@ export const mergeValidations = (
   const queryRuleNames = new Set(queryValidation.value.map(ruleName));
   const value = [
     ...queryValidation.value,
-    ...registryValidation.value.filter((rule) => !queryRuleNames.has(ruleName(rule))),
+    ...registryValidation.value.filter(
+      (rule) => !queryRuleNames.has(ruleName(rule))
+    ),
   ];
-  const fastValidationMessage =
-    queryValidation.fastValidationMessage ?? registryValidation.fastValidationMessage;
-  return fastValidationMessage ? { value, fastValidationMessage } : { value };
+  return withMessage(
+    value,
+    queryValidation.fastValidationMessage ??
+      registryValidation.fastValidationMessage
+  );
 };
 
 export const mergeValidationRules = (
@@ -194,19 +263,27 @@ export const mergeValidationRules = (
 type FieldNodeInfo = Pick<GraphQLResolveInfo, 'fieldNodes' | 'variableValues'> &
   Partial<Pick<GraphQLResolveInfo, 'fragments'>>;
 
+const fragmentSelectionSet = (
+  selection: SelectionNode,
+  fragments: GraphQLResolveInfo['fragments']
+): SelectionSetNode | undefined => {
+  if (selection.kind === Kind.INLINE_FRAGMENT) return selection.selectionSet;
+  if (selection.kind === Kind.FRAGMENT_SPREAD)
+    return fragments[selection.name.value]?.selectionSet;
+  return undefined;
+};
+
 const findKeyField = (
   selectionSet: SelectionSetNode | undefined,
   fragments: GraphQLResolveInfo['fragments']
 ): FieldNode | undefined => {
   for (const selection of selectionSet?.selections ?? []) {
-    if (selection.kind === Kind.FIELD && selection.name.value === 'key') return selection;
-    const nestedSelections =
-      selection.kind === Kind.INLINE_FRAGMENT
-        ? selection.selectionSet
-        : selection.kind === Kind.FRAGMENT_SPREAD
-          ? fragments[selection.name.value]?.selectionSet
-          : undefined;
-    const keyField = findKeyField(nestedSelections, fragments);
+    if (selection.kind === Kind.FIELD && selection.name.value === 'key')
+      return selection;
+    const keyField = findKeyField(
+      fragmentSelectionSet(selection, fragments),
+      fragments
+    );
     if (keyField) return keyField;
   }
   return undefined;
@@ -214,8 +291,13 @@ const findKeyField = (
 
 // The PWA's aliasAsKeyTransform injects key(input: <alias>) unless the query
 // sets one, so the metadata key lives on the metaData field node, not the path.
-export const explicitMetadataKey = (info?: FieldNodeInfo): string | undefined => {
-  const keyField = findKeyField(info?.fieldNodes?.[0]?.selectionSet, info?.fragments ?? {});
+export const explicitMetadataKey = (
+  info?: FieldNodeInfo
+): string | undefined => {
+  const keyField = findKeyField(
+    info?.fieldNodes?.[0]?.selectionSet,
+    info?.fragments ?? {}
+  );
   const inputArgument = keyField?.arguments?.find(
     (argument) => argument.name.value === 'input'
   );
@@ -224,7 +306,10 @@ export const explicitMetadataKey = (info?: FieldNodeInfo): string | undefined =>
   return typeof key === 'string' ? key : undefined;
 };
 
-export const withExplicitMetadataKey = <T>(parent: T, info?: FieldNodeInfo): T => {
+export const withExplicitMetadataKey = <T>(
+  parent: T,
+  info?: FieldNodeInfo
+): T => {
   const metadataKey = explicitMetadataKey(info);
   return metadataKey ? { ...parent, validationKey: metadataKey } : parent;
 };

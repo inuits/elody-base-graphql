@@ -25,8 +25,10 @@ import {
 } from '../environment';
 import {
   getFieldValidation,
+  isEmptinessMatcher,
   isRegistryOptOut,
   isRequiredFilter,
+  MATCHERS_FOR_REQUIRED_FIELDS,
   mergeValidations,
   normalizeValidation,
   validationRuleScalar,
@@ -158,7 +160,6 @@ import {
   Operator,
   AdvancedFilterInputType,
   LookupInputType,
-  Matchers,
   AutocompleteSelectionOptions,
   MapFeatureMetadata,
   ContextMenuCustomAction,
@@ -3096,19 +3097,15 @@ export const baseResolver: Resolvers<ContextValue> = {
       },
       resolverContext
     ) => {
-      const validationRules = resolverContext?.validationRules;
       const ownerEntityType = (_source as { entityType?: string })?.entityType;
       const isRequired =
         !allowedMatchers &&
-        defaultMatcher !== Matchers.AnyMatcher &&
-        defaultMatcher !== Matchers.NoneMatcher &&
-        !!ownerEntityType &&
-        !!validationRules?.[ownerEntityType] &&
+        !isEmptinessMatcher(defaultMatcher) &&
         isRequiredFilter(
-          validationRules,
+          resolverContext?.validationRules,
           ownerEntityType,
           key,
-          getCurrentEnvironment().features.simpleSearch?.clientKeyFormat
+          () => getCurrentEnvironment().features.simpleSearch?.clientKeyFormat
         );
       if (can?.length) {
         const permitted = await evaluateAdvancedPermission(
@@ -3151,12 +3148,7 @@ export const baseResolver: Resolvers<ContextValue> = {
         bucket,
         includeDefaultValuesFromIntialValues,
         defaultMatcher,
-        allowedMatchers: isRequired
-          ? Object.values(Matchers).filter(
-              (matcher) =>
-                matcher !== Matchers.AnyMatcher && matcher !== Matchers.NoneMatcher
-            )
-          : allowedMatchers,
+        allowedMatchers: isRequired ? MATCHERS_FOR_REQUIRED_FIELDS : allowedMatchers,
         matchersType,
         matcherLabels,
       };

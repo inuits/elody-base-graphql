@@ -8,7 +8,8 @@ import type {
 } from '../generated-types/type-defs';
 import type { FormattersConfig, TypeUrlMapping } from '../types';
 import type { Environment } from '../types/environmentTypes';
-import { mergeValidationRules, type ValidationRulesRegistry } from './validationRules';
+import { mergeValidationRules } from './validationRules';
+import type { ValidationRulesRegistry } from './validationRules';
 import type { AuthRESTDataSource } from '../auth/AuthRESTDataSource';
 
 export type ElodyDataSourceClass = new (options: {
