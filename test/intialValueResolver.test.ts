@@ -203,7 +203,7 @@ describe('resolveIntialValueRelations with nestedMetadataKeys', () => {
   };
   const dataSources = {
     CollectionAPI: {
-      getEntity: vi.fn(async (key: string) => organizations[key]),
+      getRelationEntity: vi.fn(async (key: string) => organizations[key]),
     },
   } as unknown as DataSources;
 
@@ -373,7 +373,7 @@ describe('fetchRelationEntity for history versions', () => {
   const makeDataSources = () =>
     ({
       CollectionAPI: {
-        getEntity: vi.fn().mockResolvedValue(liveEntity),
+        getRelationEntity: vi.fn().mockResolvedValue(liveEntity),
         getHistoryEntity: vi.fn().mockResolvedValue(historicalEntity),
       },
     }) as unknown as DataSources;

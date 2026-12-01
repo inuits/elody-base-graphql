@@ -351,17 +351,19 @@ export const applyAppConfigsEndpoint = (
   urlMapping: TypeUrlMapping,
   requestContext?: AppConfigRequestContext
 ) => {
+  let availableTranslations: ReturnType<typeof getAvailableTranslations>;
   app.get('/api/app-configs', async (req, res) => {
     const appConfig = getConfig(config);
+    availableTranslations ??= getAvailableTranslations(config, translations);
     const translationsAndVersion = {
-      translations: getAvailableTranslations(config, translations),
+      translations: availableTranslations,
       urlMapping,
       version: { 'apollo-graphql-version': config.version },
     };
     // The backend may be down during maintenance; the PWA only shows the
     // maintenance screen, so it needs nothing that comes from there.
     if (config.maintenanceMode) {
-      res.end(JSON.stringify({ config: appConfig, ...translationsAndVersion }));
+      res.json({ config: appConfig, ...translationsAndVersion });
       return;
     }
     const [moduleFeatures, simpleSearch, routerConfig] = await Promise.all([
@@ -378,19 +380,17 @@ export const applyAppConfigsEndpoint = (
         requestContext
       ),
     ]);
-    res.end(
-      JSON.stringify({
-        config: {
-          ...appConfig,
-          routerConfig,
-          features: {
-            ...appConfig.features,
-            ...moduleFeatures,
-            ...simpleSearch,
-          },
+    res.json({
+      config: {
+        ...appConfig,
+        routerConfig,
+        features: {
+          ...appConfig.features,
+          ...moduleFeatures,
+          ...simpleSearch,
         },
-        ...translationsAndVersion,
-      })
-    );
+      },
+      ...translationsAndVersion,
+    });
   });
 };
