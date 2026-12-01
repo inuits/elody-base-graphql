@@ -1,3 +1,5 @@
+import { parseRelationTypesForEntityType } from '../parsers/entity';
+
 const RELATION_FIELD_TYPES = new Set([
   'dropdownMultiselectRelations',
   'dropdownSingleselectRelations',
@@ -90,12 +92,27 @@ const relationFilterFor = (
   };
 };
 
+const withRelationTypes = (field: FieldConfig): FieldConfig => {
+  const itemType =
+    field.advancedFilterInputForSearchingOptions?.item_types?.[0];
+  const derived = itemType
+    ? parseRelationTypesForEntityType(itemType)
+    : undefined;
+  return {
+    ...field,
+    relationType: field.relationType || derived?.relationType || '',
+    fromRelationType: field.fromRelationType || derived?.fromRelationType || '',
+  };
+};
+
 export const buildSelectedOptionsRequest = (
-  field: FieldConfig | undefined,
+  fieldConfig: FieldConfig | undefined,
   entity: any,
   relationValues: Record<string, unknown>
 ): SelectedOptionsRequest | undefined => {
-  if (!field || !RELATION_FIELD_TYPES.has(field.type)) return undefined;
+  if (!fieldConfig || !RELATION_FIELD_TYPES.has(fieldConfig.type))
+    return undefined;
+  const field = withRelationTypes(fieldConfig);
   if (field.resolveOptionsFilterOnModalParent) return undefined;
   if (!entity?.id) return undefined;
   const relationType = field.relationType || field.fromRelationType;
@@ -104,7 +121,7 @@ export const buildSelectedOptionsRequest = (
   const optionFilters: FilterConfig[] = field
     .advancedFilterInputForRetrievingRelatedOptions?.length
     ? field.advancedFilterInputForRetrievingRelatedOptions
-    : (field.advancedFilterInputForRetrievingOptions ?? []);
+    : field.advancedFilterInputForRetrievingOptions ?? [];
   const pwaEntity = {
     id: entity.id,
     uuid: entity.uuid,

@@ -36,6 +36,7 @@ import {
 } from '../helpers/helpers';
 import {
   createBatchedEntityLoader,
+  type BatchEndpoint,
   type EntitiesByIds,
 } from './batchedEntityLoader';
 import {
@@ -54,6 +55,7 @@ type EntetiesCallReturn =
   | 'no-call-is-triggerd';
 let sixthCollectionId: string | 'no-id' = 'no-id';
 const UNRESOLVED_SESSION_VALUE = '__unresolved-session-value__';
+const byIdsEndpoint: BatchEndpoint = { missing: false };
 type CRUDMethod = 'get' | 'post' | 'put' | 'delete';
 
 export class CollectionAPI extends AuthRESTDataSource {
@@ -73,7 +75,8 @@ export class CollectionAPI extends AuthRESTDataSource {
       Object.values(data.results).forEach(setId);
       return data;
     },
-    (id) => this.getEntity(id, '', Collection.Entities, true)
+    (id) => this.getEntity(id, '', Collection.Entities, true),
+    { endpoint: byIdsEndpoint }
   );
 
   getRelationEntity(id: string, type: string, _collection?: string) {

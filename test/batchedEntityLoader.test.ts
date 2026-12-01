@@ -23,10 +23,7 @@ describe('batched entity loader', () => {
   });
 
   it('gives the id itself for a forbidden or missing entity, as a failed single read does', async () => {
-    const load = createBatchedEntityLoader(
-      batchOf({}, ['P'], ['X']),
-      vi.fn()
-    );
+    const load = createBatchedEntityLoader(batchOf({}, ['P'], ['X']), vi.fn());
 
     expect(await Promise.all([load('P'), load('X')])).toEqual(['P', 'X']);
   });
@@ -48,7 +45,9 @@ describe('batched entity loader', () => {
       forbidden: [],
       missing: [],
     }));
-    const load = createBatchedEntityLoader(fetchBatch, vi.fn(), 2);
+    const load = createBatchedEntityLoader(fetchBatch, vi.fn(), {
+      chunkSize: 2,
+    });
 
     await Promise.all(['A', 'B', 'C', 'D', 'E'].map(load));
 
@@ -61,7 +60,10 @@ describe('batched entity loader', () => {
 
   it('reads one by one when the batch endpoint is not there', async () => {
     const fetchOne = vi.fn(async (id: string) => ({ id }));
-    const load = createBatchedEntityLoader(vi.fn(async () => null), fetchOne);
+    const load = createBatchedEntityLoader(
+      vi.fn(async () => null),
+      fetchOne
+    );
 
     expect(await Promise.all([load('A'), load('B')])).toEqual([
       { id: 'A' },
@@ -81,5 +83,56 @@ describe('batched entity loader', () => {
 
     expect(await load('A')).toBe('A');
     expect(fetchOne).toHaveBeenCalledWith('A');
+  });
+  it('stops asking for the batch endpoint once the server says it does not exist', async () => {
+    const fetchBatch = vi.fn(async () => {
+      throw Object.assign(new Error('Method Not Allowed'), {
+        extensions: { response: { status: 405 } },
+      });
+    });
+    const fetchOne = vi.fn(async (id: string) => id);
+    const endpoint = { missing: false };
+
+    await createBatchedEntityLoader(fetchBatch, fetchOne, { endpoint })('A');
+    await createBatchedEntityLoader(fetchBatch, fetchOne, { endpoint })('B');
+
+    expect(fetchBatch).toHaveBeenCalledTimes(1);
+    expect(fetchOne.mock.calls.map(([id]) => id)).toEqual(['A', 'B']);
+  });
+
+  it('keeps trying the batch endpoint after other failures', async () => {
+    const fetchBatch = vi.fn(async () => {
+      throw Object.assign(new Error('Bad Gateway'), {
+        extensions: { response: { status: 502 } },
+      });
+    });
+    const endpoint = { missing: false };
+
+    await createBatchedEntityLoader(fetchBatch, vi.fn(), { endpoint })('A');
+    await createBatchedEntityLoader(fetchBatch, vi.fn(), { endpoint })('B');
+
+    expect(fetchBatch).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks for all chunks at the same time', async () => {
+    let open = 0;
+    let mostOpen = 0;
+    const fetchBatch = vi.fn(async (ids: string[]) => {
+      mostOpen = Math.max(mostOpen, ++open);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      open--;
+      return {
+        results: Object.fromEntries(ids.map((id) => [id, { id }])),
+        forbidden: [],
+        missing: [],
+      };
+    });
+    const load = createBatchedEntityLoader(fetchBatch, vi.fn(), {
+      chunkSize: 2,
+    });
+
+    await Promise.all(['A', 'B', 'C', 'D', 'E'].map(load));
+
+    expect(mostOpen).toBe(3);
   });
 });
