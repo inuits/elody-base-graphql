@@ -2186,6 +2186,7 @@ export const baseSchema = gql`
     wysiwygElementConfiguration: WysiwygElementConfiguration
     infoPanel(title: String, content: String): InfoPanel
     lockedTooltip(input: String): String
+    copyToClipboard(input: Boolean): Boolean
   }
 
   type ColumnList {

@@ -1608,6 +1608,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     lockedTooltip: async (_source, { input }, { dataSources }) => {
       return input ?? null;
     },
+    copyToClipboard: async (_source, { input }) => {
+      return input ?? false;
+    },
   },
   MarkdownViewerElement: {
     label: async (_source, { input }, { dataSources }) => {
@@ -2289,7 +2292,7 @@ export const baseResolver: Resolvers<ContextValue> = {
     options: async (
       parent,
       { input, excludeBaseSortOptions },
-      { dataSources }
+      { dataSources, customPermissions, parentEntityId }
     ) => {
       let baseSortOptions: DropdownOption[] = [];
       if (!excludeBaseSortOptions)
@@ -2305,11 +2308,16 @@ export const baseResolver: Resolvers<ContextValue> = {
             value: 'last_editor',
           },
         ];
-      const default_sorting = input.filter((option) => option.primary);
+      const permittedInput = await filterPermittedOptions(
+        input,
+        dataSources,
+        customPermissions,
+        parentEntityId
+      );
       return [
-        ...default_sorting,
+        ...permittedInput.filter((option) => option.primary),
         ...baseSortOptions,
-        ...input.filter((option) => !option.primary),
+        ...permittedInput.filter((option) => !option.primary),
       ];
     },
     isAsc: async (parent, { input }, { dataSources }) => {
