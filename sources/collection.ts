@@ -1,3 +1,4 @@
+import { bulkDeleteJobId } from '../helpers/bulkDeleteOutcome';
 import {
   AdvancedFilterInput,
   BaseRelationValuesInput,
@@ -686,7 +687,7 @@ export class CollectionAPI extends AuthRESTDataSource {
       const result = await this.delete(`${path}?${queryParams}`, {
         body: { identifiers: ids },
       });
-      return result.parent_job_id;
+      return bulkDeleteJobId(ids, result);
     } catch (error) {
       throw error;
     }
