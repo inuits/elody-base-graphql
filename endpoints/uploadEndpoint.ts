@@ -1,15 +1,36 @@
 import { AuthRESTDataSource } from '../auth/AuthRESTDataSource';
+import { AuthTokenManager } from '../auth/authTokenManager';
 import { Express, Request, Response } from 'express';
 import { extractErrorCode, getClientOrigin } from '../helpers/helpers';
 import { getCurrentEnvironment } from '../environment';
 import { Environment } from '../types/environmentTypes';
 import { orderEndpointUrl } from './orderEndpointUrl';
 
-export const applyUploadEndpoint = (app: Express) => {
-  const env: Environment = getCurrentEnvironment();
+// Checked before reading the body, so an anonymous caller cannot make us buffer it.
+const rejectedWithoutToken = async (
+  request: Request,
+  response: Response,
+  clientIp?: string,
+  clientOrigin?: string
+): Promise<boolean> => {
+  try {
+    await new AuthTokenManager(
+      getCurrentEnvironment(),
+      request.session,
+      clientIp,
+      clientOrigin
+    ).getValidToken();
+    return false;
+  } catch (exception) {
+    response.status(extractErrorCode(exception)).end(JSON.stringify(exception));
+    return true;
+  }
+};
 
+export const applyUploadEndpoint = (app: Express) => {
   app.post('/api/upload/xml', async (request: Request, response: Response) => {
     const env: Environment = getCurrentEnvironment();
+    if (await rejectedWithoutToken(request, response)) return;
     try {
       const datasource = new AuthRESTDataSource({
         environment: env,
@@ -54,6 +75,10 @@ export const applyUploadEndpoint = (app: Express) => {
   });
 
   app.post(`/api/upload/csv`, async (request: Request, response: Response) => {
+    const clientIp: string | undefined = request.ip;
+    const clientOrigin: string | undefined = getClientOrigin(request.headers);
+    if (await rejectedWithoutToken(request, response, clientIp, clientOrigin))
+      return;
     let csv = '';
     request.on('data', (chunk: any) => {
       try {
@@ -67,10 +92,6 @@ export const applyUploadEndpoint = (app: Express) => {
     request.on('end', async () => {
       const env: Environment = getCurrentEnvironment();
       try {
-        const clientIp: string | undefined = request.ip;
-        const clientOrigin: string | undefined = getClientOrigin(
-          request.headers
-        );
         const datasource = new AuthRESTDataSource({
           environment: env,
           session: request.session,

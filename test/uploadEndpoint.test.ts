@@ -4,12 +4,15 @@
  * which nobody handles in production and takes the whole BFF down.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import http from 'node:http';
 import express from 'express';
 import request from 'supertest';
 import { applyUploadEndpoint } from '../endpoints/uploadEndpoint';
 import { setCurrentEnvironment } from '../environment';
 import { AuthRESTDataSource } from '../auth/AuthRESTDataSource';
 
+// express-session comes from the hosting service, not from baseGraphql
+vi.mock('express-session', () => ({ default: vi.fn() }));
 vi.mock('../auth/AuthRESTDataSource', () => ({
   AuthRESTDataSource: vi.fn(),
 }));
@@ -18,10 +21,15 @@ const unauthorized = Object.assign(new Error('401: Unauthorized'), {
   extensions: { response: { status: 401 } },
 });
 
-const appCollectingResponseErrors = (errors: Error[]) => {
+const unexpiredJwt = ['{"alg":"none"}', '{"exp":9999999999}']
+  .map((part) => Buffer.from(part).toString('base64url'))
+  .concat('sig')
+  .join('.');
+
+const appCollectingResponseErrors = (errors: Error[], session: any = {}) => {
   const app = express();
   app.use((req: any, res, next) => {
-    req.session = {};
+    req.session = session;
     res.on('error', (e) => errors.push(e));
     next();
   });
@@ -44,7 +52,10 @@ describe('upload endpoints', () => {
     '%s answers 401 once when collection-api refuses',
     async (path) => {
       const errors: Error[] = [];
-      const response = await request(appCollectingResponseErrors(errors))
+      const loggedIn = { auth: { accessToken: unexpiredJwt } };
+      const response = await request(
+        appCollectingResponseErrors(errors, loggedIn)
+      )
         .post(path)
         .set('content-type', 'text/plain')
         .send('a,b\n1,2');
@@ -52,6 +63,40 @@ describe('upload endpoints', () => {
       expect(response.status).toBe(401);
       await new Promise((r) => setImmediate(r));
       expect(errors).toEqual([]);
+    }
+  );
+});
+
+describe('upload endpoints without a token', () => {
+  it.each(['/api/upload/csv', '/api/upload/xml'])(
+    '%s answers 401 before reading the body',
+    async (path) => {
+      setCurrentEnvironment({
+        api: { collectionApiUrl: 'http://collection-api' },
+        features: {},
+      } as any);
+      const server = appCollectingResponseErrors([]).listen(0);
+      const port = (server.address() as any).port;
+
+      // the body never ends: only a handler that checks auth first can answer
+      const status = await new Promise<number | string>((resolve) => {
+        const req = http.request(
+          {
+            port,
+            path,
+            method: 'POST',
+            headers: { 'content-type': 'text/plain' },
+          },
+          (res) => resolve(res.statusCode!)
+        );
+        req.on('error', () => {});
+        req.write('a,b\n');
+        setTimeout(() => resolve('no answer'), 500);
+      });
+      server.closeAllConnections();
+      server.close();
+
+      expect(status).toBe(401);
     }
   );
 });
