@@ -44,7 +44,6 @@ export const applyUploadEndpoint = (app: Express) => {
           response
             .status(extractErrorCode(exception))
             .end(JSON.stringify(exception));
-          response.end(JSON.stringify(exception));
         }
       });
     } catch (exception) {
@@ -102,7 +101,6 @@ export const applyUploadEndpoint = (app: Express) => {
         response
           .status(extractErrorCode(exception))
           .end(JSON.stringify(exception));
-        response.end(JSON.stringify(exception));
       }
     });
   });
