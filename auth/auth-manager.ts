@@ -150,7 +150,8 @@ export class AuthManager {
           logUser(_accessToken);
         })
         .catch((error: any) => {
-          throw new Error('\n AUTH | LOGOUT KEYCLOAK | Logout failed');
+          // fire-and-forget: a throw here is an unhandled rejection that exits Node
+          console.error('AUTH | LOGOUT KEYCLOAK | Logout failed:', error);
         });
     }
   }
