@@ -67,7 +67,7 @@ export const applyUploadEndpoint = (app: Express) => {
     request.on('end', async () => {
       const env: Environment = getCurrentEnvironment();
       try {
-        const clientIp: string = request.headers['x-forwarded-for'] as string;
+        const clientIp: string | undefined = request.ip;
         const clientOrigin: string | undefined = getClientOrigin(
           request.headers
         );

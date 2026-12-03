@@ -11,7 +11,7 @@ export const applyDownloadEndpoint = (app: Express) => {
     async (request: Request, response: Response) => {
       try {
         const environment: Environment = getCurrentEnvironment();
-        const clientIp: string = request.headers['x-forwarded-for'] as string;
+        const clientIp: string | undefined = request.ip;
         const clientOrigin: string | undefined = getClientOrigin(
           request.headers
         );
