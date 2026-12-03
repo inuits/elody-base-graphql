@@ -125,16 +125,13 @@ export function applyAuthEndpoints(
       } catch {}
       req.session.auth = undefined;
     }
-    const { authCode, clientId, redirectUri } = req.body;
-    manager = new AuthManager(
-      oauthBaseUrl,
-      clientId,
-      clientSecret,
-      environment.oauth.tokenEndpoint,
-      environment.oauth.logoutEndpoint
-    );
+    // clientId from the body is ignored: the shared manager must stay on the configured client
+    const { authCode, redirectUri } = req.body;
     try {
-      req.session.auth = await manager.authenticate(authCode, redirectUri);
+      req.session.auth = await getManager(environment).authenticate(
+        authCode,
+        redirectUri
+      );
       req.session.authExpired = undefined;
       res.status(200).end('Got token succesfully.');
     } catch (e: any) {
