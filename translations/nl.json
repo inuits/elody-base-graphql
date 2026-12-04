@@ -388,7 +388,8 @@
     },
     "autocomplete": {
       "find-more-options-placeholder": "Typ om meer opties te zoeken",
-      "choose-candidate": "Meerdere entiteiten gevonden, kies de juiste"
+      "choose-candidate": "Meerdere entiteiten gevonden, kies de juiste",
+      "will-create-entity": "Je maakt een nieuwe entiteit aan"
     },
     "form": {
       "create": "Creëer"
