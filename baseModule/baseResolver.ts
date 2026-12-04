@@ -2709,6 +2709,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     deferEntityCreation: async (parent, _args, { dataSources }) => {
       return parent.deferEntityCreation || false;
     },
+    canOpenEntityInModal: async (parent, _args, { dataSources }) => {
+      return parent.canOpenEntityInModal || false;
+    },
     dependsOn: async (parent, _args, { dataSources }) => {
       return parent.dependsOn || '';
     },

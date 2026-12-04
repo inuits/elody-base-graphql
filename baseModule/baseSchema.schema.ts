@@ -510,6 +510,7 @@ export const baseSchema = gql`
     fromRelationType: String
     canCreateEntityFromOption: Boolean
     deferEntityCreation: Boolean
+    canOpenEntityInModal: Boolean
     metadataKeyToCreateEntityFromOption: String
     metadataToCreateEntityFromOption: JSON
     advancedFilterInputForRetrievingOptions: [AdvancedFilterInputType!]
