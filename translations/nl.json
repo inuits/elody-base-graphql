@@ -901,10 +901,13 @@
     },
     "preview-component": {
       "open-detail-page": "Open detailpagina",
+      "hide-list": "Lijst verbergen",
+      "show-list": "Lijst tonen",
       "open": "Preview openen",
       "close": "Preview sluiten"
     },
     "media-viewer": {
+      "playback-speed": "Afspeelsnelheid: {rate}",
       "unsupported-mimetype": "Er is op dit moment geen weergave beschikbaar voor bestanden van het type '{mimetype}'",
       "no-viewer": "Geen weergave beschikbaar voor dit bestand",
       "external-url": "Dit item verwijst naar een externe locatie",
@@ -921,6 +924,9 @@
       "zoom-in": "Zoom in",
       "zoom-out": "Zoom uit",
       "rotate": "Roteer",
+      "cropped": "Bijgesneden",
+      "original": "Origineel",
+      "crop-view": "Toon de bijgesneden of de originele afbeelding",
       "previous-file": "Vorig bestand",
       "next-file": "Volgend bestand",
       "previous-page": "Vorige pagina",

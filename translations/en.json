@@ -913,10 +913,13 @@
     },
     "preview-component": {
       "open-detail-page": "Open detail page",
+      "hide-list": "Hide the list",
+      "show-list": "Show the list",
       "open": "Open preview",
       "close": "Close preview"
     },
     "media-viewer": {
+      "playback-speed": "Playback speed: {rate}",
       "unsupported-mimetype": "There is currently no viewer available for files with type '{mimetype}'",
       "no-viewer": "No viewer available for this file",
       "external-url": "This item links to an external location",
@@ -933,6 +936,9 @@
       "zoom-in": "Zoom in",
       "zoom-out": "Zoom out",
       "rotate": "Rotate",
+      "cropped": "Cropped",
+      "original": "Original",
+      "crop-view": "Show the cropped or the original image",
       "previous-file": "Previous file",
       "next-file": "Next file",
       "previous-page": "Previous page",
