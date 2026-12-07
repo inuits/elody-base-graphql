@@ -637,17 +637,24 @@
       }
     },
     "preview-component": {
+      "info": "معلومات",
       "open": "فتح المعاينة",
       "close": "إغلاق المعاينة"
     },
     "media-viewer": {
+      "play": "تشغيل",
+      "pause": "إيقاف مؤقت",
+      "mute": "كتم الصوت",
+      "unmute": "إلغاء كتم الصوت",
+      "seek": "الموضع",
       "unsupported-mimetype": "لا يوجد عارض متاح حاليًا للملفات من النوع '{mimetype}'",
       "no-viewer": "لا يتوفر عارض لهذا الملف",
       "download": "تنزيل الملف",
       "recrop-modal": {
         "title": "إعادة قص الصورة",
         "save": "حفظ القص"
-      }
+      },
+      "more": "المزيد"
     },
     "iiif-operations-modal": {
       "title": "تغيير حجم الصورة",
