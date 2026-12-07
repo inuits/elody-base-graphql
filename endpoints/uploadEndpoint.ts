@@ -7,7 +7,7 @@ import { Environment } from '../types/environmentTypes';
 import { orderEndpointUrl } from './orderEndpointUrl';
 
 // Only the upstream status and body reach the client (the PWA shows body.errors); no internal URLs or stack.
-const errorBody = (exception: any): string => {
+export const uploadErrorBody = (exception: any): string => {
   const upstream = exception?.extensions?.response;
   return JSON.stringify(
     upstream
@@ -21,7 +21,7 @@ const errorBody = (exception: any): string => {
 };
 
 // Checked before reading the body, so an anonymous caller cannot make us buffer it.
-const rejectedWithoutToken = async (
+export const rejectedWithoutToken = async (
   request: Request,
   response: Response,
   clientIp?: string,
@@ -36,7 +36,9 @@ const rejectedWithoutToken = async (
     ).getValidToken();
     return false;
   } catch (exception) {
-    response.status(extractErrorCode(exception)).end(errorBody(exception));
+    response
+      .status(extractErrorCode(exception))
+      .end(uploadErrorBody(exception));
     return true;
   }
 };
@@ -73,11 +75,13 @@ export const applyUploadEndpoint = (app: Express) => {
         } catch (exception: any) {
           response
             .status(extractErrorCode(exception))
-            .end(errorBody(exception));
+            .end(uploadErrorBody(exception));
         }
       });
     } catch (exception) {
-      response.status(extractErrorCode(exception)).end(errorBody(exception));
+      response
+        .status(extractErrorCode(exception))
+        .end(uploadErrorBody(exception));
     }
   });
 
@@ -121,7 +125,9 @@ export const applyUploadEndpoint = (app: Express) => {
         response.status(200).setHeader('Content-Type', 'text/csv');
         response.end();
       } catch (exception: any) {
-        response.status(extractErrorCode(exception)).end(errorBody(exception));
+        response
+          .status(extractErrorCode(exception))
+          .end(uploadErrorBody(exception));
       }
     });
   });
