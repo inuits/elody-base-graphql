@@ -75,7 +75,7 @@ export const applyUploadEndpoint = (app: Express) => {
   });
 
   app.post(`/api/upload/csv`, async (request: Request, response: Response) => {
-    const clientIp: string | undefined = request.ip;
+    const clientIp: string = request.headers['x-forwarded-for'] as string;
     const clientOrigin: string | undefined = getClientOrigin(request.headers);
     if (await rejectedWithoutToken(request, response, clientIp, clientOrigin))
       return;

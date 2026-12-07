@@ -16,7 +16,7 @@ export const fetchWithTokenRefresh = async (
   const handler = new AuthTokenManager(
     env,
     req.session,
-    req.ip,
+    req.headers['x-forwarded-for'],
     getClientOrigin(req.headers)
   );
 
