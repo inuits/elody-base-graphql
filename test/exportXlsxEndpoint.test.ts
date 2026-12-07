@@ -121,6 +121,21 @@ describe('Export xlsx endpoint', () => {
     expect(response.text).toBe('Export failed.');
   });
 
+  it('answers 401 when there is no valid token', async () => {
+    vi.mocked(fetchWithTokenRefresh).mockRejectedValue(
+      Object.assign(new Error('AUTH | NO VALID TOKEN'), {
+        extensions: { statusCode: 401 },
+      })
+    );
+
+    const response = await request(app)
+      .post('/api/export/xlsx')
+      .send({ type: 'inscription', limit: 20 });
+
+    expect(response.status).toBe(401);
+    expect(response.text).toBe('Export failed.');
+  });
+
   it('overrides the request and response timeout to 10 minutes', async () => {
     const requestTimeoutSpy = vi.spyOn(
       require('http').IncomingMessage.prototype,

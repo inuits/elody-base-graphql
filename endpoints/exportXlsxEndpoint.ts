@@ -1,5 +1,8 @@
 import { Express, Request, Response as ExResponse } from 'express';
-import { getCollectionValueForEntityType } from '../helpers/helpers';
+import {
+  extractErrorCode,
+  getCollectionValueForEntityType,
+} from '../helpers/helpers';
 import { getCurrentEnvironment } from '../environment';
 import { Environment } from '../types/environmentTypes';
 import { fetchWithTokenRefresh } from './fetchWithToken';
@@ -61,7 +64,7 @@ export const applyExportXlsxEndpoint = (app: Express) => {
           .send(xlsxBuffer);
       } catch (exception) {
         console.error('Export failed:', exception);
-        response.status(500).send('Export failed.');
+        response.status(extractErrorCode(exception)).send('Export failed.');
       }
     }
   );
