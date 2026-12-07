@@ -34,6 +34,14 @@ describe('AuthRESTDataSource cache key', () => {
     );
   });
 
+  it('also sees lowercase header names', () => {
+    expect(
+      probe.key({ authorization: 'Bearer bob', 'x-tenant-id': 'tenant-a' })
+    ).not.toBe(
+      probe.key({ authorization: 'Bearer eve', 'x-tenant-id': 'tenant-a' })
+    );
+  });
+
   it('is stable for the same caller and does not contain the token', () => {
     expect(probe.key(alice)).toBe(probe.key({ ...alice }));
     expect(probe.key(alice)).not.toContain('alice');

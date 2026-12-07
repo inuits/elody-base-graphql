@@ -71,11 +71,15 @@ export class AuthRESTDataSource extends RESTDataSource {
 
   // The cache is process-wide: key it per token and tenant so a cached response never reaches another caller.
   protected cacheKeyFor(url: URL, request: RequestOptions): string {
+    const headers = Object.fromEntries(
+      Object.entries(request.headers ?? {}).map(([k, v]) => [
+        k.toLowerCase(),
+        v,
+      ])
+    );
     const caller = createHash('sha256')
       .update(
-        `${request.headers?.['Authorization'] ?? ''}|${
-          request.headers?.['X-tenant-id'] ?? ''
-        }`
+        `${headers['authorization'] ?? ''}|${headers['x-tenant-id'] ?? ''}`
       )
       .digest('hex');
     return `${super.cacheKeyFor(url, request)} ${caller}`;
