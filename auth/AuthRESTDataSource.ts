@@ -1,4 +1,9 @@
-import { RESTDataSource, AugmentedRequest } from '@apollo/datasource-rest';
+import { createHash } from 'node:crypto';
+import {
+  RESTDataSource,
+  AugmentedRequest,
+  RequestOptions,
+} from '@apollo/datasource-rest';
 import { BodyInit, RequestInit } from 'apollo-server-env';
 import { KeyValueCache } from '@apollo/utils.keyvaluecache';
 import { getManager } from '.';
@@ -62,6 +67,18 @@ export class AuthRESTDataSource extends RESTDataSource {
     const tenant = this.context?.tenantId;
 
     if (tenant) request.headers['X-tenant-id'] = tenant;
+  }
+
+  // The cache is process-wide: key it per token and tenant so a cached response never reaches another caller.
+  protected cacheKeyFor(url: URL, request: RequestOptions): string {
+    const caller = createHash('sha256')
+      .update(
+        `${request.headers?.['Authorization'] ?? ''}|${
+          request.headers?.['X-tenant-id'] ?? ''
+        }`
+      )
+      .digest('hex');
+    return `${super.cacheKeyFor(url, request)} ${caller}`;
   }
 
   private async withRetry<T extends any[], S, F extends (...args: T) => S>(
