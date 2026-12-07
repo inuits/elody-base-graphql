@@ -104,9 +104,8 @@ export const applyExportEndpoint = (app: Express) => {
           .setHeader('Content-Type', 'text/csv')
           .send(csvContent);
       } catch (exception) {
-        const errorMessage =
-          exception instanceof Error ? exception.message : String(exception);
-        response.status(500).send(errorMessage);
+        console.error('Export failed:', exception);
+        response.status(500).send('Export failed.');
       }
     }
   );

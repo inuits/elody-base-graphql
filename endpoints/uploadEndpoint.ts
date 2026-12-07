@@ -6,6 +6,20 @@ import { getCurrentEnvironment } from '../environment';
 import { Environment } from '../types/environmentTypes';
 import { orderEndpointUrl } from './orderEndpointUrl';
 
+// Only the upstream status and body reach the client (the PWA shows body.errors); no internal URLs or stack.
+const errorBody = (exception: any): string => {
+  const upstream = exception?.extensions?.response;
+  return JSON.stringify(
+    upstream
+      ? {
+          extensions: {
+            response: { status: upstream.status, body: upstream.body },
+          },
+        }
+      : { message: 'Upload failed.' }
+  );
+};
+
 // Checked before reading the body, so an anonymous caller cannot make us buffer it.
 const rejectedWithoutToken = async (
   request: Request,
@@ -22,7 +36,7 @@ const rejectedWithoutToken = async (
     ).getValidToken();
     return false;
   } catch (exception) {
-    response.status(extractErrorCode(exception)).end(JSON.stringify(exception));
+    response.status(extractErrorCode(exception)).end(errorBody(exception));
     return true;
   }
 };
@@ -38,12 +52,7 @@ export const applyUploadEndpoint = (app: Express) => {
       });
       let xml = '';
       request.on('data', (chunk: any) => {
-        try {
-          xml += chunk.toString();
-        } catch (e) {
-          console.log('Error while getting xml file:', e);
-          response.status(500).end(JSON.stringify(e));
-        }
+        xml += chunk.toString();
       });
 
       request.on('end', async () => {
@@ -64,13 +73,11 @@ export const applyUploadEndpoint = (app: Express) => {
         } catch (exception: any) {
           response
             .status(extractErrorCode(exception))
-            .end(JSON.stringify(exception));
+            .end(errorBody(exception));
         }
       });
     } catch (exception) {
-      response
-        .status(extractErrorCode(exception))
-        .end(JSON.stringify(exception));
+      response.status(extractErrorCode(exception)).end(errorBody(exception));
     }
   });
 
@@ -81,12 +88,7 @@ export const applyUploadEndpoint = (app: Express) => {
       return;
     let csv = '';
     request.on('data', (chunk: any) => {
-      try {
-        csv += chunk.toString();
-      } catch (e) {
-        console.log('Error while getting csv file:', e);
-        response.status(500).end(JSON.stringify(e));
-      }
+      csv += chunk.toString();
     });
 
     request.on('end', async () => {
@@ -119,9 +121,7 @@ export const applyUploadEndpoint = (app: Express) => {
         response.status(200).setHeader('Content-Type', 'text/csv');
         response.end();
       } catch (exception: any) {
-        response
-          .status(extractErrorCode(exception))
-          .end(JSON.stringify(exception));
+        response.status(extractErrorCode(exception)).end(errorBody(exception));
       }
     });
   });

@@ -138,7 +138,7 @@ export function applyAuthEndpoints(
       req.session.auth = undefined;
       console.error(e);
       console.log(`\n \t AUTH | EXPRESS | ERROR WHILE AUTHENTICATING`);
-      res.status(401).end('Something went wrong. ' + e.toString());
+      res.status(401).end('Authentication failed.');
     }
   });
 

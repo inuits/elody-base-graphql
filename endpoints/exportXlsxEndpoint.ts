@@ -60,9 +60,8 @@ export const applyExportXlsxEndpoint = (app: Express) => {
           .setHeader('Content-Type', XLSX_MIME_TYPE)
           .send(xlsxBuffer);
       } catch (exception) {
-        const errorMessage =
-          exception instanceof Error ? exception.message : String(exception);
-        response.status(500).send(errorMessage);
+        console.error('Export failed:', exception);
+        response.status(500).send('Export failed.');
       }
     }
   );

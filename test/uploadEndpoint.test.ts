@@ -67,6 +67,43 @@ describe('upload endpoints', () => {
   );
 });
 
+describe('upload error responses', () => {
+  it.each(['/api/upload/csv', '/api/upload/xml'])(
+    '%s returns the upstream status and body but no internal details',
+    async (path) => {
+      const rejected = Object.assign(new Error('422: Unprocessable Entity'), {
+        stack: 'Error: at /app/node_modules/secret.js',
+        extensions: {
+          response: {
+            url: 'http://collection-api.internal:8000/batch',
+            status: 422,
+            body: { errors: { entities: ['row 2: bad value'] } },
+          },
+        },
+      });
+      vi.mocked(AuthRESTDataSource).mockImplementation(function (this: any) {
+        this.post = vi.fn().mockRejectedValue(rejected);
+      } as any);
+      const loggedIn = { auth: { accessToken: unexpiredJwt } };
+
+      const response = await request(appCollectingResponseErrors([], loggedIn))
+        .post(path)
+        .set('content-type', 'text/plain')
+        .send('a,b\n1,2');
+
+      expect(response.status).toBe(422);
+      expect(JSON.parse(response.text)).toEqual({
+        extensions: {
+          response: {
+            status: 422,
+            body: { errors: { entities: ['row 2: bad value'] } },
+          },
+        },
+      });
+    }
+  );
+});
+
 describe('upload endpoints without a token', () => {
   it.each(['/api/upload/csv', '/api/upload/xml'])(
     '%s answers 401 before reading the body',

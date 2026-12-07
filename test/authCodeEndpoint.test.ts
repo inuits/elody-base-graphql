@@ -55,6 +55,7 @@ describe('/api/auth_code', () => {
     await getManager(env).refresh('access', 'refresh').catch(() => {});
 
     expect(response.status).toBe(401);
+    expect(response.text).toBe('Authentication failed.');
     expect(clientIdsSentToKeycloak()).toEqual(['elody', 'elody', 'elody']);
   });
 });
