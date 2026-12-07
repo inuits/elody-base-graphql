@@ -223,9 +223,11 @@ export const readSubFieldArgument = (
   const selections: SelectionNode[] = info.fieldNodes.flatMap(
     (fieldNode) => fieldNode.selectionSet?.selections ?? []
   );
+  // A fragment's content never changes: expanding it once keeps the walk linear in the query size.
+  const expandedFragments = new Set<string>();
 
-  while (selections.length) {
-    const selection = selections.shift() as SelectionNode;
+  for (let index = 0; index < selections.length; index++) {
+    const selection = selections[index];
     if (selection.kind === Kind.FIELD) {
       if (selection.name.value !== fieldName) continue;
       const argument = selection.arguments?.find(
@@ -239,6 +241,8 @@ export const readSubFieldArgument = (
       selections.push(...selection.selectionSet.selections);
       continue;
     }
+    if (expandedFragments.has(selection.name.value)) continue;
+    expandedFragments.add(selection.name.value);
     const fragment = info.fragments[selection.name.value];
     if (fragment) selections.push(...fragment.selectionSet.selections);
   }
