@@ -237,6 +237,10 @@ export class CollectionAPI extends AuthRESTDataSource {
         )
       );
 
+      // An id we could not fill in (e.g. no parent on a list page) can never be permitted,
+      // and asking the backend about a literal `$parentEntityId` costs ~1s in its policy layer.
+      if (/\$(parentEntityId|childEntityId)\b/.test(config.uri)) return false;
+
       const hasNoSoftParam = !config.uri.includes('soft=1');
       if (hasNoSoftParam) {
         config.uri += config.uri.includes('?') ? '&soft=1' : '?soft=1';
