@@ -90,6 +90,7 @@ export const baseSchema = gql`
     BYTES
     PX
     IMAGE
+    IIIF_IMAGE
   }
 
   enum Permission {
