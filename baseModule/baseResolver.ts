@@ -1,4 +1,8 @@
 import {
+  attachOptionImages,
+  type OptionImagesConfig,
+} from '../helpers/optionImages';
+import {
   isMetaDataRelation,
   parseIdToGetMoreData,
   parseRelationTypesForEntityType,
@@ -2634,7 +2638,13 @@ export const baseResolver: Resolvers<ContextValue> = {
       return inputWithRules as Validation;
     },
     options: async (parent, _args, { dataSources }) => {
-      return parent['options'] || [];
+      const options = parent['options'] || [];
+      if (!parent.optionImages) return options;
+      return await attachOptionImages(
+        options,
+        parent.optionImages as OptionImagesConfig,
+        dataSources
+      );
     },
     subFields: async (parent, _args, { dataSources }) => {
       return parent.subFields || [];

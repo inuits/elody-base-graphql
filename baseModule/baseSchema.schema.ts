@@ -517,6 +517,7 @@ export const baseSchema = gql`
     advancedFilterInputForRetrievingRelatedOptions: [AdvancedFilterInputType!]
     optionsOrderByKey: String
     optionLabelKeys: [String!]
+    optionImages: OptionImages
     advancedFilterInputForRetrievingAllOptions: [AdvancedFilterInputType!]
     advancedFilterInputForSearchingOptions: AdvancedFilterInputType
     fileTypes: [FileType]
@@ -929,8 +930,16 @@ export const baseSchema = gql`
   }
 
   scalar StringOrInt
+  type OptionImages {
+    entityType: String!
+    filters: [AdvancedFilterInputType!]
+    matchKey: String!
+    imageKey: String!
+  }
+
   type DropdownOption {
     icon: DamsIcons
+    image: String
     label: String!
     secondaryLabel: String
     value: StringOrInt!

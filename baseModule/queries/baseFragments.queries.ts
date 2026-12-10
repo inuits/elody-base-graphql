@@ -96,6 +96,7 @@ export const baseFragments = gql`
     type
     options {
       icon
+      image
       label
       value
     }
