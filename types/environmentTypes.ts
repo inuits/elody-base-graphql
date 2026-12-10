@@ -121,6 +121,7 @@ export interface Environment {
     availableLanguages?: string[];
     uploadEntityTypeToCreate?: Entitytyping;
     entityIdKey?: string;
+    mediafileIdKey?: string;
     userEmailMetadataKey?: string;
   };
   allowAnonymousUsers: boolean;
@@ -250,6 +251,7 @@ export interface FullyOptionalEnvironmentInput {
     availableLanguages?: string[];
     uploadEntityTypeToCreate?: Entitytyping;
     entityIdKey?: string;
+    mediafileIdKey?: string;
     userEmailMetadataKey?: string;
   };
   allowAnonymousUsers?: boolean;
