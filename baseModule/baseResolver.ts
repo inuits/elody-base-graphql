@@ -2100,6 +2100,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     key: async (_source, { input }, { dataSources }) => {
       return input;
     },
+    nativeSize: async (_source, { input }) => {
+      return input === true;
+    },
     customUrl: async (_source, { input }, { dataSources }) => {
       return input;
     },

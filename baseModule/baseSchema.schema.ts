@@ -1937,6 +1937,7 @@ export const baseSchema = gql`
     filename(input: String, fromMediafile: Boolean): String
     width(input: Int!): Int
     height(input: Int!): Int
+    nativeSize(input: Boolean): Boolean
   }
 
   type PanelLink {
