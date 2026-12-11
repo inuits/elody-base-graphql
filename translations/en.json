@@ -377,6 +377,8 @@
       "rangeFilterFromInputError": "'From' cannot be greater than 'to'",
       "rangeFilterToInputError": "'To' cannot be less than 'from'",
       "noOptionsAvailable": "No options available",
+      "showAllOptions": "Show all ({count})",
+      "showFewerOptions": "Show fewer",
       "custom-search-term": "My own term: \"{0}\"",
       "matcher-labels": {
         "select-filter-type": "Select filter type",

@@ -373,6 +373,8 @@
       "rangeFilterFromInputError": "'Van' kan niet groter zijn dan 'tot'",
       "rangeFilterToInputError": "'Tot' kan niet kleiner zijn dan 'van'",
       "noOptionsAvailable": "Geen opties beschikbaar",
+      "showAllOptions": "Toon alle ({count})",
+      "showFewerOptions": "Toon minder",
       "custom-search-term": "Eigen zoekterm: \"{0}\"",
       "matcher-labels": {
         "select-filter-type": "Selecteer filter type",
