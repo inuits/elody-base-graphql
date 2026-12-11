@@ -112,4 +112,25 @@ describe('resolveJobStatusForEntity', () => {
     });
     expect(mockDataSource.CollectionAPI.GetJobStatus).not.toHaveBeenCalled();
   });
+
+  it('reads the status of the job itself when the entity is a job', async () => {
+    mockDataSource.CollectionAPI.GetJobStatus.mockResolvedValueOnce({
+      status: 'running',
+    });
+
+    const result = await resolveJobStatusForEntity(
+      mockDataSource as unknown as DataSources,
+      'job-1',
+      Entitytyping.Job,
+    );
+
+    expect(result).toEqual({
+      hasJob: true,
+      jobId: 'job-1',
+      status: 'running',
+      info: null,
+    });
+    expect(mockDataSource.CollectionAPI.GetAdvancedEntities).not.toHaveBeenCalled();
+    expect(mockDataSource.CollectionAPI.GetJobStatus).toHaveBeenCalledWith('job-1');
+  });
 });

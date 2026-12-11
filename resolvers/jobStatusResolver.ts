@@ -11,7 +11,13 @@ export interface JobPollResult {
 export const resolveJobStatusForEntity = async (
   dataSources: DataSources,
   id: string,
+  type?: string,
 ): Promise<JobPollResult> => {
+  if (type === Entitytyping.Job) {
+    const { status, info } = await dataSources.CollectionAPI.GetJobStatus(id);
+    return { hasJob: true, jobId: id, status, info: info ?? null };
+  }
+
   const { results } = await dataSources.CollectionAPI.GetAdvancedEntities(
     Entitytyping.Job,
     1,
