@@ -695,8 +695,8 @@ export const baseResolver: Resolvers<ContextValue> = {
         entityType
       );
     },
-    jobStatusForEntity: async (_source, { id }, { dataSources }) => {
-      return await resolveJobStatusForEntity(dataSources, id);
+    jobStatusForEntity: async (_source, { id, type }, { dataSources }) => {
+      return await resolveJobStatusForEntity(dataSources, id, type);
     },
     mergePreview: async (_source, { id, collection }, { dataSources }) => {
       return await dataSources.CollectionAPI.getMergePreview(id, collection);

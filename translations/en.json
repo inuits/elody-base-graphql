@@ -161,6 +161,7 @@
       "reorder-entities-with-csv": "Reorder entities with csv",
       "export-to-csv": "Export to CSV",
       "export-to-xlsx": "Export all entities to Excel",
+      "export-file-downloaded": "Your file has been downloaded.",
       "bulk-select-all-size-limit-reached": "The select all button is disabled because the maximum selection limit is {0}",
       "create-share-link": "Create share link",
       "delete-selected": "Delete selected {0}",

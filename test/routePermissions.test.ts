@@ -10,6 +10,11 @@ const permissions = {
     uri: '/entities/filter',
     body: [{ type: 'type', value: 'iot_device' }],
   },
+  'export:inscription': {
+    datasource: 'CollectionAPI',
+    crud: 'get',
+    uri: '/inscriptions/export',
+  },
 } as any;
 
 const requestContextGranting = (granted: string[]) => {
@@ -353,5 +358,57 @@ describe('resolveRoutePermissions landing redirect on a role', () => {
     ).toBeUndefined();
     expect(getSessionInfo).not.toHaveBeenCalled();
     expect(hasMatchingEntities).not.toHaveBeenCalled();
+  });
+
+  describe('entity page actions', () => {
+    const exportAction = {
+      type: 'downloadZip',
+      label: 'contextMenu.export-to-word',
+      can: ['export:inscription'],
+    };
+    const openAction = { type: 'link', label: 'contextMenu.open' };
+    const pageConfigRoutes = [
+      {
+        path: '/:type/:id',
+        name: 'SingleEntity',
+        meta: {
+          entityPageConfig: {
+            inscription: { hasEditMetadataButton: false, actions: [exportAction, openAction] },
+            job: { jobStatusPolling: true },
+          },
+        },
+      },
+    ];
+
+    it('keeps the actions the user may use', async () => {
+      const { requestContext } = requestContextGranting(['/inscriptions/export']);
+
+      const resolved: any = await resolveRoutePermissions(
+        {},
+        pageConfigRoutes as any,
+        requestContext
+      );
+
+      expect(resolved[0].meta.entityPageConfig.inscription.actions).toEqual([
+        exportAction,
+        openAction,
+      ]);
+    });
+
+    it('drops the actions the user may not use and leaves the rest of the config', async () => {
+      const { requestContext } = requestContextGranting([]);
+
+      const resolved: any = await resolveRoutePermissions(
+        {},
+        pageConfigRoutes as any,
+        requestContext
+      );
+
+      expect(resolved[0].meta.entityPageConfig).toEqual({
+        inscription: { hasEditMetadataButton: false, actions: [openAction] },
+        job: { jobStatusPolling: true },
+      });
+      expect(resolved[0].meta.permitted).toBeUndefined();
+    });
   });
 });

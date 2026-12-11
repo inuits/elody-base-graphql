@@ -285,25 +285,48 @@ export const resolveRoutePermissions = async (
   if (!routerConfig?.length || !requestContext) return routerConfig;
   const dataSources = requestContext.buildDataSources(req);
 
-  const resolveMeta = async (meta: Route['meta']) => {
-    if (!meta?.can?.length && !meta?.landingRedirect) return meta;
-    const { can, landingRedirect, ...rest } = meta;
+  const isPermitted = (can?: string[]) =>
+    can?.length
+      ? evaluateAdvancedPermission(can[0], dataSources, requestContext.permissions)
+      : Promise.resolve(true);
 
-    const [permitted, landingRoute] = await Promise.all([
-      can?.length
-        ? evaluateAdvancedPermission(
-            can[0],
-            dataSources,
-            requestContext.permissions
-          )
-        : Promise.resolve(undefined),
+  const resolveEntityPageConfig = async (config: Record<string, any>) =>
+    Object.fromEntries(
+      await Promise.all(
+        Object.entries(config).map(async ([type, entityConfig]) => {
+          if (!entityConfig?.actions?.some((action: any) => action.can?.length))
+            return [type, entityConfig];
+          const permitted = await Promise.all(
+            entityConfig.actions.map((action: any) => isPermitted(action.can))
+          );
+          return [
+            type,
+            {
+              ...entityConfig,
+              actions: entityConfig.actions.filter((_: any, index: number) => permitted[index]),
+            },
+          ];
+        })
+      )
+    );
+
+  const resolveMeta = async (meta: Route['meta']) => {
+    if (!meta?.can?.length && !meta?.landingRedirect && !meta?.entityPageConfig) return meta;
+    const { can, landingRedirect, entityPageConfig, ...rest } = meta;
+
+    const [permitted, landingRoute, resolvedEntityPageConfig] = await Promise.all([
+      can?.length ? isPermitted(can) : Promise.resolve(undefined),
       landingRedirect
         ? resolveLandingRoute(landingRedirect, dataSources)
+        : Promise.resolve(undefined),
+      entityPageConfig
+        ? resolveEntityPageConfig(entityPageConfig as Record<string, any>)
         : Promise.resolve(undefined),
     ]);
 
     return {
       ...rest,
+      ...(resolvedEntityPageConfig ? { entityPageConfig: resolvedEntityPageConfig } : {}),
       ...(permitted !== undefined ? { permitted } : {}),
       ...(landingRoute !== undefined ? { landingRoute } : {}),
     };
