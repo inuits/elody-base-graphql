@@ -135,6 +135,7 @@
       "reorder-entities-with-csv": "إعادة ترتيب الكيانات باستخدام CSV",
       "export-to-csv": "تصدير إلى CSV",
       "export-to-xlsx": "تصدير جميع الكيانات إلى Excel",
+      "export-file-downloaded": "تم تنزيل ملفك.",
       "bulk-select-all-size-limit-reached": "تم تعطيل زر تحديد الكل لأن الحد الأقصى للاختيار هو {0}",
       "create-share-link": "إنشاء رابط مشاركة",
       "delete-selected": "حذف {0} المحددة"

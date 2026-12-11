@@ -164,6 +164,7 @@
       "reorder-entities-with-csv": "Opnieuw orderen van entiteiten met csv",
       "export-to-csv": "Exporteer naar CSV",
       "export-to-xlsx": "Exporteer alle entiteiten naar Excel",
+      "export-file-downloaded": "Je bestand is gedownload.",
       "bulk-select-all-size-limit-reached": "De selecteer alles knop is uitgeschakeld omdat het maximum selecteer limiet {0} is",
       "create-share-link": "Maak share link aan",
       "delete-selected": "Geselecteerde {0} verwijderen",
