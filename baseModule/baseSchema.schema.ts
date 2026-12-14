@@ -2574,6 +2574,7 @@ export const baseSchema = gql`
     foreign_field: String!
     as: String!
     resolve_to_source_ids: Boolean
+    preserve_null_and_empty_arrays: Boolean
   }
 
   type FilterOptionsMappingType {

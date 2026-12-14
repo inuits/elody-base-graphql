@@ -54,9 +54,22 @@ export type Breadcrumb = {
   pillLabel?: string;
 };
 
+export type SimpleSearchLookupKey = {
+  key: string;
+  lookup: {
+    from: string;
+    local_field: string;
+    foreign_field: string;
+    as: string;
+    preserve_null_and_empty_arrays?: boolean;
+  };
+  distinctBy?: string;
+};
+
 export type SimpleSearch = {
   keys: Array<string>;
   relationKeys?: Array<string>;
+  lookupKeys?: Array<SimpleSearchLookupKey>;
 };
 
 export type RouteLogo = {
