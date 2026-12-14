@@ -35,6 +35,7 @@ import {
 import {
   getMetadataItemValueByKey,
   getEntityId,
+  getMediafileId,
   extractErrorCode,
 } from './helpers/helpers';
 import { mayUpdateEntity, mayDeleteEntity } from './helpers/permissions';
@@ -115,6 +116,7 @@ export {
   AuthRESTDataSource,
   getMetadataItemValueByKey,
   getEntityId,
+  getMediafileId,
   extractErrorCode,
   fetchWithTokenRefresh,
   resolveId,

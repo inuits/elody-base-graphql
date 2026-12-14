@@ -407,7 +407,8 @@
     "autocomplete": {
       "remove-chip": "Verwijder",
       "find-more-options-placeholder": "Typ om meer opties te zoeken",
-      "choose-candidate": "Meerdere entiteiten gevonden, kies de juiste"
+      "choose-candidate": "Meerdere entiteiten gevonden, kies de juiste",
+      "will-create-entity": "Je maakt een nieuwe entiteit aan"
     },
     "form": {
       "create": "Creëer"
@@ -674,6 +675,7 @@
       "R1004": "Je hebt geen rechten om dit te bekijken",
       "R1008": "Je hebt geen toestemming om deze bron te creëren/bij te werken/verwijderen.",
       "R5014": "Er zijn geen metadata beschikbaar voor item met id {id}",
+      "R8002": "{service} is momenteel niet bereikbaar. Probeer het later opnieuw.",
       "W0004": "Item niet gevonden",
       "W0011": "Item met {id} bestaat niet in de collectie {collection} in de geüploade csv.",
       "W1004": "Je hebt geen rechten om dit te updaten",

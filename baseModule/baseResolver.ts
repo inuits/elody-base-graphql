@@ -1,6 +1,10 @@
 import { resolveSelectedOptions } from '../resolvers/selectedOptionsResolver';
 import { saveEntityRelations } from '../resolvers/saveEntityRelations';
 import {
+  attachOptionImages,
+  type OptionImagesConfig,
+} from '../helpers/optionImages';
+import {
   isMetaDataRelation,
   parseIdToGetMoreData,
   parseRelationTypesForEntityType,
@@ -2097,6 +2101,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     key: async (_source, { input }, { dataSources }) => {
       return input;
     },
+    nativeSize: async (_source, { input }) => {
+      return input === true;
+    },
     customUrl: async (_source, { input }, { dataSources }) => {
       return input;
     },
@@ -2643,7 +2650,13 @@ export const baseResolver: Resolvers<ContextValue> = {
       );
     },
     options: async (parent, _args, { dataSources }) => {
-      return parent['options'] || [];
+      const options = parent['options'] || [];
+      if (!parent.optionImages) return options;
+      return await attachOptionImages(
+        options,
+        parent.optionImages as OptionImagesConfig,
+        dataSources
+      );
     },
     subFields: async (parent, _args, { dataSources }) => {
       return parent.subFields || [];
@@ -2717,6 +2730,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     },
     deferEntityCreation: async (parent, _args, { dataSources }) => {
       return parent.deferEntityCreation || false;
+    },
+    canOpenEntityInModal: async (parent, _args, { dataSources }) => {
+      return parent.canOpenEntityInModal || false;
     },
     dependsOn: async (parent, _args, { dataSources }) => {
       return parent.dependsOn || '';

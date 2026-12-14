@@ -122,6 +122,7 @@ export interface Environment {
     availableLanguages?: string[];
     uploadEntityTypeToCreate?: Entitytyping;
     entityIdKey?: string;
+    mediafileIdKey?: string;
     userEmailMetadataKey?: string;
     // Design-system colour tokens for this deployment ({ "--color-accent":
     // "#…" }); the PWA sets them on <body> at boot. Only --color-* tokens
@@ -256,6 +257,7 @@ export interface FullyOptionalEnvironmentInput {
     availableLanguages?: string[];
     uploadEntityTypeToCreate?: Entitytyping;
     entityIdKey?: string;
+    mediafileIdKey?: string;
     userEmailMetadataKey?: string;
     // Design-system colour tokens for this deployment ({ "--color-accent":
     // "#…" }); the PWA sets them on <body> at boot. Only --color-* tokens

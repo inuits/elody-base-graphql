@@ -104,6 +104,13 @@ export const getEntityId = (entity: any) => {
   return entity[key];
 };
 
+export const getMediafileId = (mediafile: any) => {
+  const customization = getCurrentEnvironment().customization;
+  const entityIdKey: string = customization?.entityIdKey || '_id';
+  const key: string = customization?.mediafileIdKey || entityIdKey;
+  return mediafile[key] ?? mediafile[entityIdKey];
+};
+
 export const capitalizeString = (string: string): string => {
   return string.charAt(0).toUpperCase() + string.slice(1);
 };
