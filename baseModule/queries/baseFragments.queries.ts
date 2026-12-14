@@ -71,6 +71,7 @@ export const baseFragments = gql`
     }
     options {
       icon
+      image
       label
       value
     }
@@ -78,6 +79,7 @@ export const baseFragments = gql`
     fromRelationType
     canCreateEntityFromOption
     deferEntityCreation
+    canOpenEntityInModal
     metadataKeyToCreateEntityFromOption
     metadataToCreateEntityFromOption
     optionsOrderByKey
