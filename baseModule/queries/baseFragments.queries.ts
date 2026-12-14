@@ -11,6 +11,8 @@ export const baseFragments = gql`
   fragment validation on Validation {
     value
     fastValidationMessage
+    mask
+    maskTokens
   }
 
   fragment advancedFilter on AdvancedFilter {

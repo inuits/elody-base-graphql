@@ -19,7 +19,14 @@ const validationRules = {
     email: { rules: 'required|email' },
     first_name: { value: [ValidationRules.Required] },
   },
-};
+  organization: {
+    peppol_id: {
+      value: ['regex:/^[0-9]{4}:.+$/'],
+      mask: '####:X',
+      maskTokens: 'X:[A-Za-z0-9.-]:multiple',
+    },
+  },
+} as any;
 const context = { validationRules } as any;
 
 const resolveFilter = (source: any, args: any) =>
@@ -234,5 +241,32 @@ describe('InputField.validation opt-out', () => {
       context
     );
     expect(validation).toEqual({ value: [] });
+  });
+});
+
+describe('InputField.validation input mask', () => {
+  const resolveValidation = (input?: any) =>
+    (baseResolver.InputField as any).validation(
+      {
+        type: 'baseTextField',
+        validationContext: { entityType: 'organization', key: 'peppol_id' },
+      },
+      { input },
+      context
+    );
+
+  it('passes the registry mask and its tokens to the frontend', async () => {
+    expect(await resolveValidation()).toEqual({
+      value: ['regex:/^[0-9]{4}:.+$/'],
+      mask: '####:X',
+      maskTokens: 'X:[A-Za-z0-9.-]:multiple',
+    });
+  });
+
+  it('lets a mask in the query override the registry mask', async () => {
+    expect(await resolveValidation({ mask: '####' })).toMatchObject({
+      mask: '####',
+      maskTokens: 'X:[A-Za-z0-9.-]:multiple',
+    });
   });
 });

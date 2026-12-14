@@ -411,12 +411,20 @@ export const baseSchema = gql`
   type Validation {
     value: [String!]!
     fastValidationMessage: String
+    # An input mask in Maska syntax (# digit, @ letter, * letter or digit),
+    # e.g. "####.###.###". It only shapes what is typed or pasted; the rules
+    # still decide what is valid.
+    mask: String
+    # Extra Maska tokens, "X:[A-Za-z0-9.-]:multiple|Y:[0-9]:optional".
+    maskTokens: String
   }
 
   input ValidationInput {
     value: [ValidationRule]
     customValue: String
     fastValidationMessage: String
+    mask: String
+    maskTokens: String
     has_required_relation: RequiredRelationValidationInput
     has_min_max_amount_of_relations: MinMaxAmountOfRelationsValidationInput
     has_one_of_required_relations: RequiredOneOfRelationValidationInput

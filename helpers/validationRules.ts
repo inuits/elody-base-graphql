@@ -23,7 +23,13 @@ export type ValidationRulesRegistry = {
 export type FlatValidation = {
   value: string[];
   fastValidationMessage?: string | null;
+  mask?: string | null;
+  maskTokens?: string | null;
 };
+
+// What a validation carries next to its rules.
+type ValidationExtras = Omit<FlatValidation, 'value'>;
+const EXTRA_KEYS = ['fastValidationMessage', 'mask', 'maskTokens'] as const;
 
 const DEFAULT_CLIENT_KEY_FORMATS = ['elody:1|metadata.$metadata_key.value'];
 const METADATA_KEY_PLACEHOLDER = '$metadata_key';
@@ -130,12 +136,15 @@ const toList = (value: unknown): string[] => {
   return [];
 };
 
-const withMessage = (
+const withExtras = (
   value: string[],
-  fastValidationMessage?: string | null
+  extras: ValidationExtras
 ): FlatValidation => {
-  if (!fastValidationMessage) return { value };
-  return { value, fastValidationMessage };
+  const validation: FlatValidation = { value };
+  EXTRA_KEYS.forEach((key) => {
+    if (extras[key]) validation[key] = extras[key];
+  });
+  return validation;
 };
 
 // Accepts every input form we have supported (rules strings, enum lists with
@@ -150,10 +159,7 @@ export const normalizeValidation = (
   const ruleStrings = toList(validationInput.value).flatMap((rule) =>
     toRuleStrings(rule, validationInput)
   );
-  return withMessage(
-    [...new Set(ruleStrings)],
-    validationInput.fastValidationMessage
-  );
+  return withExtras([...new Set(ruleStrings)], validationInput);
 };
 
 export const metadataKeyFromFilterKey = (
@@ -226,7 +232,7 @@ export const isRegistryOptOut = (input?: ValidationInput | null): boolean =>
   !input.value.length;
 
 // One rule per name: the query's version wins, so explicit query config can
-// still override a registry parameter; the message works the same way.
+// still override a registry parameter; the message and mask work the same way.
 export const mergeValidations = (
   queryValidation?: FlatValidation,
   registryValidation?: FlatValidation,
@@ -243,11 +249,11 @@ export const mergeValidations = (
       (rule) => !queryRuleNames.has(ruleName(rule))
     ),
   ];
-  return withMessage(
-    value,
-    queryValidation.fastValidationMessage ??
-      registryValidation.fastValidationMessage
-  );
+  const extras: ValidationExtras = {};
+  EXTRA_KEYS.forEach((key) => {
+    extras[key] = queryValidation[key] ?? registryValidation[key];
+  });
+  return withExtras(value, extras);
 };
 
 export const mergeValidationRules = (
