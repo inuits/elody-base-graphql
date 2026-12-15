@@ -202,6 +202,7 @@ import {
   getDaysAgoFormatted,
   buildRelationsAfterBulkEdit,
   stripRelation,
+  toStoredMetadataValue,
 } from '../helpers/helpers';
 import { parseItemTypesFromInputField } from '../parsers/inputField';
 import {
@@ -729,12 +730,8 @@ export const baseResolver: Resolvers<ContextValue> = {
         saveEntityRelations(dataSources, id, formInput.relations, collection);
 
       const mutateMetadata = async () => {
-        for (const metadata of formInput.metadata) {
-          if (Array.isArray(metadata.value) && metadata.value.length === 0)
-            metadata.value = '';
-          if (metadata.value?.formatter?.startsWith('pill'))
-            metadata.value = metadata.value.label;
-        }
+        for (const metadata of formInput.metadata)
+          metadata.value = toStoredMetadataValue(metadata.value);
 
         await dataSources.CollectionAPI.patchMetadata(
           id,
@@ -764,7 +761,10 @@ export const baseResolver: Resolvers<ContextValue> = {
       await dataSources.CollectionAPI.mergeEntities(
         survivorId,
         victimId,
-        formInput.metadata,
+        formInput.metadata.map((metadata) => ({
+          ...metadata,
+          value: toStoredMetadataValue(metadata.value),
+        })),
         formInput.relations,
         collection
       );

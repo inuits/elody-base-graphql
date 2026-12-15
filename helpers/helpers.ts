@@ -317,6 +317,14 @@ export const buildRelationsAfterBulkEdit = (
   return [...surviving, ...incoming];
 };
 
+// Formatted keyValues come back as display objects; store what they display.
+export const toStoredMetadataValue = (value: any): any => {
+  if (Array.isArray(value) && value.length === 0) return '';
+  if (value?.formatter?.startsWith('pill')) return value.label;
+  if (value?.formatter?.startsWith('link')) return value.entity?.id;
+  return value;
+};
+
 export const buildMergedRelations = (
   formRelations: BaseRelationValuesInput[],
   existingRelations: any[]
