@@ -1538,6 +1538,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     customPaginationLimitOptions: async (_parent, { input }) => {
       return input ?? null;
     },
+    showCountWhenCollapsed: async (_parent, { input }) => {
+      return input ?? false;
+    },
   },
   DisplayCondition: {
     key: async (_source, { input }, { dataSources }) => {
