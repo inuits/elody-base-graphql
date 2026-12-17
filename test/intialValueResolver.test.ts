@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { KeyAsLabelOrigin, type Entity } from '../generated-types/type-defs';
+import {
+  KeyAsLabelOrigin,
+  RelationDirection,
+  type Entity,
+} from '../generated-types/type-defs';
 import {
   resolveIntialValueParentRoot,
   resolveIntialValueParentMetadata,
@@ -426,5 +430,196 @@ describe('fetchRelationEntity for history versions', () => {
     );
 
     expect(entity).toEqual(liveEntity);
+  });
+});
+
+describe('resolveIntialValueRelations from the related entity', () => {
+  const entities: Record<string, any> = {
+    'W-host': {
+      id: 'W-host',
+      relations: [
+        {
+          type: 'ref_related_works',
+          key: 'W-subject-1',
+          metadata: [{ key: 'relation', value: ['Heeft als onderwerp'] }],
+        },
+        {
+          type: 'ref_related_works',
+          key: 'W-subject-2',
+          metadata: [
+            { key: 'relation', value: ['Is parodie', 'Heeft als onderwerp'] },
+          ],
+        },
+        {
+          type: 'ref_related_works',
+          key: 'W-other-author',
+          metadata: [{ key: 'relation', value: ['Heeft als onderwerp'] }],
+        },
+        {
+          type: 'ref_related_works',
+          key: 'W-film',
+          metadata: [{ key: 'relation', value: ['Is verfilming van'] }],
+        },
+      ],
+    },
+    'W-subject-1': {
+      id: 'W-subject-1',
+      metadata: [{ key: 'title', value: 'De Metsiers' }],
+      relations: [{ type: 'ref_authors', key: 'PERS-1' }],
+    },
+    'W-subject-2': {
+      id: 'W-subject-2',
+      metadata: [{ key: 'title', value: 'Het verdriet van België' }],
+      relations: [{ type: 'ref_authors', key: 'PERS-1-alias' }],
+    },
+    'W-other-author': {
+      id: 'W-other-author',
+      metadata: [{ key: 'title', value: 'Lijmen' }],
+      relations: [{ type: 'ref_authors', key: 'PERS-2' }],
+    },
+    'W-film': {
+      id: 'W-film',
+      metadata: [{ key: 'title', value: 'De Metsiers (film)' }],
+      relations: [{ type: 'ref_authors', key: 'PERS-1' }],
+    },
+  };
+  const dataSources = {
+    CollectionAPI: {
+      getEntity: vi.fn(async (key: string) => entities[key]),
+    },
+  } as unknown as DataSources;
+
+  const row = {
+    id: 'PERS-1',
+    identifiers: ['PERS-1', 'PERS-1-alias'],
+    relations: [],
+  };
+
+  const resolve = (options: any) =>
+    resolveIntialValueRelations(
+      dataSources,
+      row,
+      'ref_related_works',
+      { origin: KeyAsLabelOrigin.Metadata, key: 'title' },
+      'relation',
+      'Heeft als onderwerp',
+      '',
+      '',
+      undefined,
+      undefined,
+      options
+    );
+
+  beforeEach(() => vi.clearAllMocks());
+
+  it('reads the relations of the entity given by uuid instead of the row', async () => {
+    const value = await resolve({
+      relationDirection: RelationDirection.FromRelatedEntity,
+      uuid: 'W-host',
+    });
+
+    expect(value).toBe(
+      'De Metsiers, Het verdriet van België, Lijmen'
+    );
+  });
+
+  it('keeps only related entities that point back to the row through the given relation', async () => {
+    const value = await resolve({
+      relationDirection: RelationDirection.FromRelatedEntity,
+      uuid: 'W-host',
+      relatedEntityRelationKey: 'ref_authors',
+    });
+
+    expect(value).toBe('De Metsiers, Het verdriet van België');
+  });
+
+  it('returns an empty list when no related entity points back to the row', async () => {
+    const value = await resolveIntialValueRelations(
+      dataSources,
+      { id: 'PERS-3', relations: [] },
+      'ref_related_works',
+      { origin: KeyAsLabelOrigin.Metadata, key: 'title' },
+      'relation',
+      'Heeft als onderwerp',
+      '',
+      '',
+      undefined,
+      undefined,
+      {
+        relationDirection: RelationDirection.FromRelatedEntity,
+        uuid: 'W-host',
+        relatedEntityRelationKey: 'ref_authors',
+      }
+    );
+
+    expect(value).toEqual([]);
+  });
+
+  it('still reads the relations of the row by default', async () => {
+    const value = await resolveIntialValueRelations(
+      dataSources,
+      {
+        id: 'W-host',
+        relations: entities['W-host'].relations,
+      },
+      'ref_related_works',
+      { origin: KeyAsLabelOrigin.Metadata, key: 'title' },
+      'relation',
+      'Is verfilming van',
+      '',
+      ''
+    );
+
+    expect(value).toBe('De Metsiers (film)');
+    expect(dataSources.CollectionAPI.getEntity).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('resolveIntialValueRelations with a link formatter', () => {
+  const works: Record<string, any> = {
+    'W-1': { id: 'W-1', type: 'work_word', metadata: [{ key: 'title', value: 'Lijmen' }] },
+    'W-2': { id: 'W-2', type: 'work_word', metadata: [{ key: 'title', value: 'Het been' }] },
+  };
+  const dataSources = {
+    CollectionAPI: { getEntity: vi.fn(async (key: string) => works[key]) },
+  } as unknown as DataSources;
+  const formatterSettings: any = {
+    link: { work: { link: '/work/$value', value: 'id', label: 'title' } },
+  };
+  const resolve = (keys: string[]) =>
+    resolveIntialValueRelations(
+      dataSources,
+      { id: 'W-0', relations: keys.map((key) => ({ type: 'ref_related_works', key })) },
+      'ref_related_works',
+      { origin: KeyAsLabelOrigin.Metadata, key: 'title' },
+      '',
+      '',
+      '',
+      'link|work',
+      formatterSettings
+    );
+
+  it('returns one link per related entity when there are several', async () => {
+    const value: any = await resolve(['W-1', 'W-2']);
+
+    expect(value.formatter).toBe('link|work');
+    expect(value.label).toBe('Lijmen, Het been');
+    expect(
+      value.links.map(({ label, link }: any) => ({ label, link }))
+    ).toEqual([
+      { label: 'Lijmen', link: '/work/W-1' },
+      { label: 'Het been', link: '/work/W-2' },
+    ]);
+  });
+
+  it('keeps the single link shape for one related entity', async () => {
+    const value: any = await resolve(['W-1']);
+
+    expect(value).toMatchObject({
+      formatter: 'link|work',
+      label: 'Lijmen',
+      link: '/work/W-1',
+    });
+    expect(value.links).toBeUndefined();
   });
 });

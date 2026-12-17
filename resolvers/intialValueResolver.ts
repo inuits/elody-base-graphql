@@ -125,10 +125,10 @@ const filterRelationsByProperty = (
   return relations.filter((relation) => {
     if (!relation.metadata || relation.metadata?.length === 0) return false;
     return relation.metadata.some((relationMetadata) => {
-      if (relationMetadata.key === propertyKey) {
-        return String(relationMetadata.value) === propertyValue;
-      }
-      return false;
+      if (relationMetadata.key !== propertyKey) return false;
+      if (Array.isArray(relationMetadata.value))
+        return relationMetadata.value.map(String).includes(propertyValue);
+      return String(relationMetadata.value) === propertyValue;
     });
   });
 };
@@ -203,6 +203,18 @@ const formatResults = (
   formatterSettings?: FormattersConfig,
   isMultiple: boolean = false
 ): any => {
+  if (isMultiple && formatter.startsWith('link')) {
+    const relationsFormatters = formatterFactory(ResolverFormatters.Relations);
+    const links = results.map((entity) =>
+      relationsFormatters(formatter, formatterSettings)({ entity })
+    );
+    return {
+      formatter,
+      label: links.map(({ label }: { label: string }) => label).join(', '),
+      links,
+    };
+  }
+
   if (isMultiple) {
     return results.join(', ');
   }
@@ -243,6 +255,16 @@ const collectRelationMetadataValues = (
     return values.map((item: string) => ({ key: metadataKey, value: item }));
   });
 
+const pointsBackTo = (
+  entity: any,
+  relationKey: string,
+  targetIds: string[]
+): boolean =>
+  (entity?.relations ?? []).some(
+    (relation: any) =>
+      relation.type === relationKey && targetIds.includes(relation.key)
+  );
+
 const processRelations = async (
   dataSources: DataSources,
   relations: any[],
@@ -250,7 +272,8 @@ const processRelations = async (
   relationEntityType: string,
   formatter: string,
   formatterSettings?: FormattersConfig,
-  nestedMetadataKeys?: string[]
+  nestedMetadataKeys?: string[],
+  entityFilter?: (entity: any) => boolean
 ): Promise<any> => {
   if (relations.length === 0) {
     return '';
@@ -266,7 +289,10 @@ const processRelations = async (
     ).then((entity) => ({ relation, entity }))
   );
 
-  const entityResults = await Promise.all(entityPromises);
+  const entityResults = (await Promise.all(entityPromises)).filter(
+    ({ entity }) => !entityFilter || (entity !== null && entityFilter(entity))
+  );
+  if (entityFilter && entityResults.length === 0) return [];
 
   const relationsWithEntity = entityResults.filter(
     ({ entity }) => entity !== null
@@ -299,7 +325,7 @@ const processRelations = async (
     return '';
   }
 
-  const isMultiple = relations.length > 1;
+  const isMultiple = entityResults.length > 1;
   if (formatter.startsWith('link'))
     return formatResults(entities, formatter, formatterSettings, isMultiple);
   return formatResults(results, formatter, formatterSettings, isMultiple);
@@ -315,11 +341,24 @@ export const resolveIntialValueRelations = async (
   relationEntityType: string,
   formatter: string = '',
   formatterSettings?: FormattersConfig,
-  nestedMetadataKeys?: string[]
+  nestedMetadataKeys?: string[],
+  options: {
+    relationDirection?: RelationDirection;
+    uuid?: string;
+    relatedEntityRelationKey?: string;
+  } = {}
 ): Promise<string | any> => {
   try {
+    const { relationDirection, uuid, relatedEntityRelationKey } = options;
+    const source =
+      relationDirection === RelationDirection.FromRelatedEntity && uuid
+        ? await dataSources.CollectionAPI.getEntity(
+            uuid,
+            Entitytyping.BaseEntity
+          )
+        : parent;
     const relations =
-      parent?.relations?.filter((relation: any) => relation.type === key) || [];
+      source?.relations?.filter((relation: any) => relation.type === key) || [];
 
     if (relations.length === 0) {
       return [];
@@ -342,7 +381,14 @@ export const resolveIntialValueRelations = async (
       relationEntityType,
       formatter,
       formatterSettings,
-      nestedMetadataKeys
+      nestedMetadataKeys,
+      relatedEntityRelationKey
+        ? (entity: any) =>
+            pointsBackTo(entity, relatedEntityRelationKey, [
+              parent?.id,
+              ...(parent?.identifiers ?? []),
+            ].filter(Boolean))
+        : undefined
     );
   } catch (error) {
     console.error('Error resolving relations:', error);

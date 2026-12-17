@@ -1198,6 +1198,7 @@ export const baseResolver: Resolvers<ContextValue> = {
         repeatableMetadataKey = '',
         asArray = false,
         relationDirection = RelationDirection.FromEntity,
+        relatedEntityRelationKey,
       },
       { dataSources, customFormatters },
       info
@@ -1241,7 +1242,12 @@ export const baseResolver: Resolvers<ContextValue> = {
               relationEntityType as string,
               formatter as string,
               customFormatters,
-              nestedMetadataKeys as string[]
+              nestedMetadataKeys as string[],
+              {
+                relationDirection: relationDirection as RelationDirection,
+                uuid: uuid as string,
+                relatedEntityRelationKey: relatedEntityRelationKey as string,
+              }
             ),
           relationMetadata: () =>
             resolveIntialValueRelationMetadata(

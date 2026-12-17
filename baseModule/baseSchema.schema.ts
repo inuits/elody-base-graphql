@@ -1316,6 +1316,7 @@ export const baseSchema = gql`
       repeatableMetadataKey: String
       asArray: Boolean
       relationDirection: RelationDirection
+      relatedEntityRelationKey: String
     ): JSON
     keyLabel(key: String!, source: KeyValueSource!): JSON
     relationMetadata(type: String!): IntialValues
