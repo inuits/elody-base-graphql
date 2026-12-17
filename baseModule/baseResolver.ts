@@ -1535,6 +1535,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     localSortKey: async (_parent, { input }) => {
       return input ?? null;
     },
+    customPaginationLimitOptions: async (_parent, { input }) => {
+      return input ?? null;
+    },
   },
   DisplayCondition: {
     key: async (_source, { input }, { dataSources }) => {

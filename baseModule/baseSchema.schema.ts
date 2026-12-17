@@ -1515,6 +1515,7 @@ export const baseSchema = gql`
     displayCondition: DisplayCondition
     addEntitiesToForms(input: Boolean): Boolean
     localSortKey(input: String): String
+    customPaginationLimitOptions(input: String): String
   }
 
   type DisplayCondition {
