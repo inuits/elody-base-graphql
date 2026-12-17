@@ -110,7 +110,7 @@ describe('Export xlsx endpoint', () => {
     );
   });
 
-  it('returns 500 with the error message when fetchWithTokenRefresh throws', async () => {
+  it('returns 500 without internal details when fetchWithTokenRefresh throws', async () => {
     vi.mocked(fetchWithTokenRefresh).mockRejectedValue(new Error('network down'));
 
     const response = await request(app)
@@ -118,7 +118,22 @@ describe('Export xlsx endpoint', () => {
       .send({ type: 'inscription', limit: 20 });
 
     expect(response.status).toBe(500);
-    expect(response.text).toBe('network down');
+    expect(response.text).toBe('Export failed.');
+  });
+
+  it('answers 401 when there is no valid token', async () => {
+    vi.mocked(fetchWithTokenRefresh).mockRejectedValue(
+      Object.assign(new Error('AUTH | NO VALID TOKEN'), {
+        extensions: { statusCode: 401 },
+      })
+    );
+
+    const response = await request(app)
+      .post('/api/export/xlsx')
+      .send({ type: 'inscription', limit: 20 });
+
+    expect(response.status).toBe(401);
+    expect(response.text).toBe('Export failed.');
   });
 
   it('overrides the request and response timeout to 10 minutes', async () => {

@@ -279,16 +279,23 @@ const fragmentSelectionSet = (
   return undefined;
 };
 
+// expandedFragments: each named fragment is searched once, so repeated spreads cannot blow up the walk.
 const findKeyField = (
   selectionSet: SelectionSetNode | undefined,
-  fragments: GraphQLResolveInfo['fragments']
+  fragments: GraphQLResolveInfo['fragments'],
+  expandedFragments = new Set<string>()
 ): FieldNode | undefined => {
   for (const selection of selectionSet?.selections ?? []) {
     if (selection.kind === Kind.FIELD && selection.name.value === 'key')
       return selection;
+    if (selection.kind === Kind.FRAGMENT_SPREAD) {
+      if (expandedFragments.has(selection.name.value)) continue;
+      expandedFragments.add(selection.name.value);
+    }
     const keyField = findKeyField(
       fragmentSelectionSet(selection, fragments),
-      fragments
+      fragments,
+      expandedFragments
     );
     if (keyField) return keyField;
   }

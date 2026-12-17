@@ -1,15 +1,52 @@
 import { AuthRESTDataSource } from '../auth/AuthRESTDataSource';
+import { AuthTokenManager } from '../auth/authTokenManager';
 import { Express, Request, Response } from 'express';
 import { extractErrorCode, getClientOrigin } from '../helpers/helpers';
 import { getCurrentEnvironment } from '../environment';
 import { Environment } from '../types/environmentTypes';
 import { orderEndpointUrl } from './orderEndpointUrl';
 
-export const applyUploadEndpoint = (app: Express) => {
-  const env: Environment = getCurrentEnvironment();
+// Only the upstream status and body reach the client (the PWA shows body.errors); no internal URLs or stack.
+export const uploadErrorBody = (exception: any): string => {
+  const upstream = exception?.extensions?.response;
+  return JSON.stringify(
+    upstream
+      ? {
+          extensions: {
+            response: { status: upstream.status, body: upstream.body },
+          },
+        }
+      : { message: 'Upload failed.' }
+  );
+};
 
+// Checked before reading the body, so an anonymous caller cannot make us buffer it.
+export const rejectedWithoutToken = async (
+  request: Request,
+  response: Response,
+  clientIp?: string,
+  clientOrigin?: string
+): Promise<boolean> => {
+  try {
+    await new AuthTokenManager(
+      getCurrentEnvironment(),
+      request.session,
+      clientIp,
+      clientOrigin
+    ).getValidToken();
+    return false;
+  } catch (exception) {
+    response
+      .status(extractErrorCode(exception))
+      .end(uploadErrorBody(exception));
+    return true;
+  }
+};
+
+export const applyUploadEndpoint = (app: Express) => {
   app.post('/api/upload/xml', async (request: Request, response: Response) => {
     const env: Environment = getCurrentEnvironment();
+    if (await rejectedWithoutToken(request, response)) return;
     try {
       const datasource = new AuthRESTDataSource({
         environment: env,
@@ -17,12 +54,7 @@ export const applyUploadEndpoint = (app: Express) => {
       });
       let xml = '';
       request.on('data', (chunk: any) => {
-        try {
-          xml += chunk.toString();
-        } catch (e) {
-          console.log('Error while getting xml file:', e);
-          response.status(500).end(JSON.stringify(e));
-        }
+        xml += chunk.toString();
       });
 
       request.on('end', async () => {
@@ -43,35 +75,29 @@ export const applyUploadEndpoint = (app: Express) => {
         } catch (exception: any) {
           response
             .status(extractErrorCode(exception))
-            .end(JSON.stringify(exception));
-          response.end(JSON.stringify(exception));
+            .end(uploadErrorBody(exception));
         }
       });
     } catch (exception) {
       response
         .status(extractErrorCode(exception))
-        .end(JSON.stringify(exception));
+        .end(uploadErrorBody(exception));
     }
   });
 
   app.post(`/api/upload/csv`, async (request: Request, response: Response) => {
+    const clientIp: string = request.headers['x-forwarded-for'] as string;
+    const clientOrigin: string | undefined = getClientOrigin(request.headers);
+    if (await rejectedWithoutToken(request, response, clientIp, clientOrigin))
+      return;
     let csv = '';
     request.on('data', (chunk: any) => {
-      try {
-        csv += chunk.toString();
-      } catch (e) {
-        console.log('Error while getting csv file:', e);
-        response.status(500).end(JSON.stringify(e));
-      }
+      csv += chunk.toString();
     });
 
     request.on('end', async () => {
       const env: Environment = getCurrentEnvironment();
       try {
-        const clientIp: string = request.headers['x-forwarded-for'] as string;
-        const clientOrigin: string | undefined = getClientOrigin(
-          request.headers
-        );
         const datasource = new AuthRESTDataSource({
           environment: env,
           session: request.session,
@@ -101,8 +127,7 @@ export const applyUploadEndpoint = (app: Express) => {
       } catch (exception: any) {
         response
           .status(extractErrorCode(exception))
-          .end(JSON.stringify(exception));
-        response.end(JSON.stringify(exception));
+          .end(uploadErrorBody(exception));
       }
     });
   });

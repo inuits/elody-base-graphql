@@ -58,6 +58,10 @@ import type {
 } from './types/collectionAPITypes';
 import { fetchWithTokenRefresh } from './endpoints/fetchWithToken';
 import {
+  rejectedWithoutToken,
+  uploadErrorBody,
+} from './endpoints/uploadEndpoint';
+import {
   defineElodyModule,
   requireSettings,
 } from './helpers/elodyModule';
@@ -119,6 +123,8 @@ export {
   getMediafileId,
   extractErrorCode,
   fetchWithTokenRefresh,
+  rejectedWithoutToken,
+  uploadErrorBody,
   resolveId,
   resolveRelations,
   simpleReturn,
