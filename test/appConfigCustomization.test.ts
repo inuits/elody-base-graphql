@@ -21,4 +21,12 @@ describe('getConfig customization', () => {
     const config = getConfig(withCustomization({}));
     expect(config.customization.theme).toBeUndefined();
   });
+
+  it('passes the navigation links through to the frontend', () => {
+    const navLinks = [
+      { label: 'navigation.links.terms', url: 'https://example.org/terms' },
+    ];
+    const config = getConfig(withCustomization({ navLinks }));
+    expect(config.customization.navLinks).toEqual(navLinks);
+  });
 });

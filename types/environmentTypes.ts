@@ -128,6 +128,8 @@ export interface Environment {
     // "#…" }); the PWA sets them on <body> at boot. Only --color-* tokens
     // with colour values are applied.
     theme?: Record<string, string>;
+    // label is a translation key
+    navLinks?: { label: string; url: string }[];
   };
   allowAnonymousUsers: boolean;
   maintenanceMode: boolean;
@@ -263,6 +265,8 @@ export interface FullyOptionalEnvironmentInput {
     // "#…" }); the PWA sets them on <body> at boot. Only --color-* tokens
     // with colour values are applied.
     theme?: Record<string, string>;
+    // label is a translation key
+    navLinks?: { label: string; url: string }[];
   };
   allowAnonymousUsers?: boolean;
   maintenanceMode?: boolean;

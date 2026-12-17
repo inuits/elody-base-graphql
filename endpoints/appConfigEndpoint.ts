@@ -72,6 +72,7 @@ export const getConfig = (config: Environment) => {
           : config.customization.hideEmptyFields,
       entityIdKey: config.customization.entityIdKey || '_id',
       theme: config.customization.theme,
+      navLinks: config.customization.navLinks,
     },
     allowAnonymousUsers: config.allowAnonymousUsers,
     maintenanceMode: config.maintenanceMode,
