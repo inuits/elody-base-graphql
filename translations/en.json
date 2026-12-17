@@ -717,6 +717,7 @@
       "previous": "Previous page",
       "next": "Next page",
       "page-size": "Results per page",
+      "all": "All",
       "of": "of",
       "capped-pages-tooltip": "There are more pages than shown. Refine your search to narrow down the results."
     },
