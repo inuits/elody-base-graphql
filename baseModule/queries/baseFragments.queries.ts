@@ -90,6 +90,17 @@ export const baseFragments = gql`
     }
     tooltip(value: true)
     includeDefaultValuesFromIntialValues
+    containsLookup {
+      key
+      lookupTypes
+      distinctBy
+      lookup {
+        from
+        local_field
+        foreign_field
+        as
+      }
+    }
   }
 
   fragment inputfieldBase on InputField {

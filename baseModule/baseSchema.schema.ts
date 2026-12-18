@@ -2550,6 +2550,7 @@ export const baseSchema = gql`
     parent_key: String
     key: JSON
     relation_keys: JSON
+    lookup_types: [String]
     value: JSON!
     metadata_key_as_label: String
     distinct_by: String
@@ -2584,6 +2585,20 @@ export const baseSchema = gql`
     foreign_field: String!
     as: String!
     resolve_to_source_ids: Boolean
+  }
+
+  input ContainsLookupInput {
+    key: JSON!
+    lookup: LookupInput!
+    lookupTypes: [String!]!
+    distinctBy: String
+  }
+
+  type ContainsLookupType {
+    key: JSON!
+    lookup: LookupInputType!
+    lookupTypes: [String!]!
+    distinctBy: String
   }
 
   type FilterOptionsMappingType {
@@ -2658,6 +2673,7 @@ export const baseSchema = gql`
     allowedMatchers: [Matchers]
     matchersType: AdvancedFilterMatchersType
     matcherLabels: [MatcherLabelType!]
+    containsLookup: ContainsLookupType
   }
 
   type FacetInputType {
@@ -2737,6 +2753,7 @@ export const baseSchema = gql`
       allowedMatchers: [Matchers]
       matchersType: AdvancedFilterMatchersType
       matcherLabels: [MatcherLabelInput!]
+      containsLookup: ContainsLookupInput
       can: [String!]
     ): AdvancedFilter
   }

@@ -3109,6 +3109,7 @@ export const baseResolver: Resolvers<ContextValue> = {
         allowedMatchers,
         matchersType,
         matcherLabels,
+        containsLookup,
         minDropdownSearchCharacters,
         can,
       },
@@ -3158,6 +3159,7 @@ export const baseResolver: Resolvers<ContextValue> = {
         allowedMatchers,
         matchersType,
         matcherLabels,
+        containsLookup,
       };
     },
   },
@@ -3331,6 +3333,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     },
     matcherLabels: (parent) => {
       return parent.matcherLabels || null;
+    },
+    containsLookup: (parent) => {
+      return parent.containsLookup || null;
     },
   },
   ValueMapping: {
