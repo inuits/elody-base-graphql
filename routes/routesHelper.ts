@@ -77,6 +77,7 @@ export type RouteMeta = {
   simpleSearch?: SimpleSearch;
   multiEntityLayout?: boolean;
   actionOnClick?: ActionOnClick;
+  customPaginationLimitOptions?: string;
   hasEditMetadataButton?: boolean;
   hasDeleteButton?: boolean;
   entityPageConfig?: object;
