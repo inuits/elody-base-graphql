@@ -266,6 +266,7 @@
         "title": "Formulier verlaten"
       },
       "close-guided-flow": {
+        "message-unsaved": "Sommige afgewerkte items zijn nog niet bewaard of gekoppeld. Kies \"Bewaar en sluit\" om ze te behouden. Als je de flow verlaat, gaan ze verloren (reeds aangemaakte entiteiten blijven bestaan, maar zijn niet gekoppeld).",
         "message": "Ben je zeker dat je de begeleide flow wilt verlaten? Reeds aangemaakte entiteiten blijven bewaard, maar alles wat nog niet opgeslagen is (waaronder toegevoegde relaties) gaat verloren, en de flow wordt niet afgerond.",
         "confirm": "Verlaten",
         "cancel": "Annuleren",

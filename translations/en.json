@@ -272,6 +272,7 @@
         "title": "Leave form"
       },
       "close-guided-flow": {
+        "message-unsaved": "Some completed items are not saved or linked yet. Choose \"Save and close\" to keep them. If you leave, they are lost (already created entities are kept, but stay unlinked).",
         "message": "Are you sure you want to leave the guided flow? Already created entities are kept, but anything not yet saved (including added relations) will be lost, and the flow will not be finalized.",
         "confirm": "Leave",
         "cancel": "Cancel",
