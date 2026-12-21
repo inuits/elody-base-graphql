@@ -42,6 +42,7 @@ export const baseFields: { [key: string]: InputField } = {
       FileType.Tiff,
       FileType.Mp4,
       FileType.Gif,
+      FileType.Webp,
       FileType.Xml,
       FileType.Pdf,
       FileType.Mp3,

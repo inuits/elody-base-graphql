@@ -171,6 +171,7 @@ export const baseSchema = gql`
     json
     xlsx
     jp2
+    webp
   }
 
   enum TranscodeType {
