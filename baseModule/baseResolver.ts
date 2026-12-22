@@ -19,6 +19,7 @@ import {
   resolveAdvancedEntities,
   resolveSimpleEntities,
   resolveAdvancedHistoryEntities,
+  resolvePrioritizedEntities,
 } from '../resolvers/entitiesResolver';
 import { resolveJobStatusForEntity } from '../resolvers/jobStatusResolver';
 import { evaluateMetadataConditions } from '../resolvers/contextMenuResolver';
@@ -162,6 +163,7 @@ import {
   FilterOptionsMappingType,
   AdvancedFilterLimitConfigType,
   Operator,
+  AdvancedFilterInput,
   AdvancedFilterInputType,
   LookupInputType,
   AutocompleteSelectionOptions,
@@ -310,25 +312,55 @@ export const baseResolver: Resolvers<ContextValue> = {
         searchInputType,
         preferredLanguage,
         exactCount,
+        prioritize,
       },
       { dataSources }
     ): Promise<Maybe<EntitiesResults>> => {
       if (preferredLanguage)
         setPreferredLanguageForDataSources(dataSources, preferredLanguage);
 
+      const fetchPage = (
+        filters: AdvancedFilterInput[],
+        pageLimit: number | undefined,
+        pageSkip: number | undefined
+      ) =>
+        resolveAdvancedEntities(
+          dataSources,
+          type as Entitytyping | undefined,
+          filters,
+          pageLimit,
+          pageSkip,
+          searchValue,
+          exactCount as boolean | undefined
+        );
+
       const entitiesResolverMapping: Partial<
         Record<SearchInputType, () => Promise<EntitiesResults>>
       > = {
-        [SearchInputType.AdvancedInputType]: async () =>
-          await resolveAdvancedEntities(
-            dataSources,
-            type as Entitytyping | undefined,
+        [SearchInputType.AdvancedInputType]: async () => {
+          if (!prioritize)
+            return fetchPage(
+              advancedFilterInputs,
+              limit as number | undefined,
+              skip as number | undefined
+            );
+          const user = await dataSources.CollectionAPI.getElodyUser().catch(
+            () => undefined
+          );
+          const userRelations: { key: string; type: string }[] =
+            (user as any)?.relations ?? [];
+          const priorityIds = userRelations
+            .filter(({ type }) => type === prioritize.userRelationType)
+            .map(({ key }) => key);
+          return resolvePrioritizedEntities(
+            fetchPage,
             advancedFilterInputs,
-            limit as number | undefined,
-            skip as number | undefined,
-            searchValue,
-            exactCount as boolean | undefined
-          ),
+            prioritize.filterKey,
+            priorityIds,
+            limit ?? undefined,
+            skip ?? undefined
+          );
+        },
         [SearchInputType.SimpleInputtype]: async () =>
           await resolveSimpleEntities(dataSources),
       };

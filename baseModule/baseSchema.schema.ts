@@ -1330,6 +1330,10 @@ export const baseSchema = gql`
     primary: Boolean
     pinnedGroups: [GroupByPinnedGroupInput!]
   }
+  input EntitiesPriorityInput {
+    filterKey: [String!]!
+    userRelationType: String!
+  }
   input GroupByPinnedGroupInput {
     id: String!
     label: String!
@@ -2773,6 +2777,7 @@ export const baseSchema = gql`
       fetchPolicy: String
       preferredLanguage: String
       exactCount: Boolean
+      prioritize: EntitiesPriorityInput
     ): EntitiesResults
     Tenants: EntitiesResults
     User: User

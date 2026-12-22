@@ -178,3 +178,63 @@ export const resolveAdvancedHistoryEntities = async (
     count: totalCount,
   };
 };
+
+type FetchEntitiesPage = (
+  filters: AdvancedFilterInput[],
+  limit: number,
+  skip: number
+) => Promise<EntitiesResults>;
+
+const sameKey = (key: unknown, other: string[]) =>
+  [key].flat().map(String).sort().join('|') === [...other].sort().join('|');
+
+export const resolvePrioritizedEntities = async (
+  fetchPage: FetchEntitiesPage,
+  advancedFilterInputs: AdvancedFilterInput[],
+  filterKey: string[],
+  priorityIds: string[],
+  limit: number = 20,
+  skip: number = 1
+): Promise<EntitiesResults> => {
+  const idFilter = advancedFilterInputs.find(
+    (filter) => sameKey(filter.key, filterKey) && Array.isArray(filter.value)
+  );
+  const ids: string[] = idFilter?.value ?? [];
+  const prioritized = ids.filter((id) => priorityIds.includes(id));
+  if (!idFilter || prioritized.length === 0)
+    return fetchPage(advancedFilterInputs, limit, skip);
+
+  const remaining = ids.filter((id) => !prioritized.includes(id));
+  const withIds = (value: string[]) =>
+    advancedFilterInputs.map((filter) =>
+      filter === idFilter ? { ...filter, value } : filter
+    );
+
+  const first = await fetchPage(withIds(prioritized), prioritized.length, 1);
+  const offset = (skip - 1) * limit;
+  const firstPart = first.results.slice(offset, offset + limit);
+  const needed = limit - firstPart.length;
+  if (remaining.length === 0)
+    return { ...first, results: firstPart, limit, count: first.count };
+
+  const restOffset = Math.max(0, offset - (first.count ?? 0));
+  const restPage = Math.floor(restOffset / limit) + 1;
+  const sliceStart = restOffset % limit;
+  const rest = await fetchPage(withIds(remaining), limit, restPage);
+  const restResults =
+    sliceStart + needed > limit && rest.results.length === limit
+      ? rest.results.concat(
+          (await fetchPage(withIds(remaining), limit, restPage + 1)).results
+        )
+      : rest.results;
+
+  return {
+    ...rest,
+    results: [
+      ...firstPart,
+      ...restResults.slice(sliceStart, sliceStart + needed),
+    ],
+    limit,
+    count: (first.count ?? 0) + (rest.count ?? 0),
+  };
+};
