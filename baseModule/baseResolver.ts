@@ -5,6 +5,10 @@ import {
   type OptionImagesConfig,
 } from '../helpers/optionImages';
 import {
+  attachOptionImages,
+  type OptionImagesConfig,
+} from '../helpers/optionImages';
+import {
   isMetaDataRelation,
   parseIdToGetMoreData,
   parseRelationTypesForEntityType,
@@ -1219,6 +1223,7 @@ export const baseResolver: Resolvers<ContextValue> = {
         repeatableMetadataKey = '',
         asArray = false,
         relationDirection = RelationDirection.FromEntity,
+        relatedEntityRelationKey,
       },
       { dataSources, customFormatters },
       info
@@ -1262,7 +1267,12 @@ export const baseResolver: Resolvers<ContextValue> = {
               relationEntityType as string,
               formatter as string,
               customFormatters,
-              nestedMetadataKeys as string[]
+              nestedMetadataKeys as string[],
+              {
+                relationDirection: relationDirection as RelationDirection,
+                uuid: uuid as string,
+                relatedEntityRelationKey: relatedEntityRelationKey as string,
+              }
             ),
           relationMetadata: () =>
             resolveIntialValueRelationMetadata(
@@ -3146,6 +3156,7 @@ export const baseResolver: Resolvers<ContextValue> = {
         allowedMatchers,
         matchersType,
         matcherLabels,
+        containsLookup,
         minDropdownSearchCharacters,
         can,
       },
@@ -3205,6 +3216,7 @@ export const baseResolver: Resolvers<ContextValue> = {
         allowedMatchers: isRequired ? MATCHERS_FOR_REQUIRED_FIELDS : allowedMatchers,
         matchersType,
         matcherLabels,
+        containsLookup,
       };
     },
   },
@@ -3378,6 +3390,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     },
     matcherLabels: (parent) => {
       return parent.matcherLabels || null;
+    },
+    containsLookup: (parent) => {
+      return parent.containsLookup || null;
     },
   },
   ValueMapping: {
