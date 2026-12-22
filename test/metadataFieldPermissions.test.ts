@@ -98,7 +98,7 @@ describe('panel metadata field permissions', () => {
     const readOnly = resolvePanelMetaData('readOnly', [], []);
 
     expect(await permitted.verdict).toBe(true);
-    expect(await readOnly.verdict).toBe(false);
+    expect(await readOnly.verdict).toBeNull();
     expect(permitted.checkAdvancedPermission).not.toHaveBeenCalled();
     expect(readOnly.checkAdvancedPermission).not.toHaveBeenCalled();
   });
@@ -111,5 +111,51 @@ describe('panel metadata field permissions', () => {
     );
 
     expect(await readable.verdict).toBe(false);
+  });
+});
+
+describe('relation metadata field permissions', () => {
+  const resolveRelationReadOnly = (
+    input: string[] | undefined,
+    granted: string[]
+  ) => {
+    const context = contextGranting(granted);
+    return {
+      verdict: (baseResolver.PanelRelationMetaData as any).readOnly(
+        { _id: 'SITE-1', type: 'site' },
+        { input },
+        context
+      ) as Promise<boolean | null>,
+      checkAdvancedPermission:
+        context.dataSources.CollectionAPI.checkAdvancedPermission,
+    };
+  };
+
+  it('marks a relation value the user may not change as read only', async () => {
+    const { verdict } = resolveRelationReadOnly(
+      ['update:asset:field:access'],
+      []
+    );
+
+    expect(await verdict).toBe(true);
+  });
+
+  it('leaves a relation value the user may change writable, judged per row', async () => {
+    const { verdict } = resolveRelationReadOnly(
+      ['update:asset:field:access'],
+      ['/entities/SITE-1']
+    );
+
+    expect(await verdict).toBe(false);
+  });
+
+  it('gives no verdict for a relation value selecting no permission', async () => {
+    const { verdict, checkAdvancedPermission } = resolveRelationReadOnly(
+      undefined,
+      []
+    );
+
+    expect(await verdict).toBeNull();
+    expect(checkAdvancedPermission).not.toHaveBeenCalled();
   });
 });

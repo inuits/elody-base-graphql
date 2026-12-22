@@ -253,6 +253,22 @@ const resolvePermittedElement = async (
   return isPermitted ? parent : null;
 };
 
+const resolveReadOnly = async (
+  parent: unknown,
+  { input }: { input?: string[] | null },
+  { dataSources, customPermissions }: any,
+  info?: { variableValues?: Record<string, unknown> }
+): Promise<boolean | null> =>
+  input?.length
+    ? !(await isPermissionListSatisfied(
+        input,
+        parent,
+        dataSources,
+        customPermissions,
+        info?.variableValues
+      ))
+    : null;
+
 export const baseResolver: Resolvers<ContextValue> = {
   ValidationRule: validationRuleScalar,
   StringOrInt: new GraphQLScalarType({
@@ -1945,20 +1961,7 @@ export const baseResolver: Resolvers<ContextValue> = {
         info?.variableValues
       );
     },
-    readOnly: async (
-      parent: unknown,
-      { input },
-      { dataSources, customPermissions },
-      info
-    ) => {
-      return !(await isPermissionListSatisfied(
-        input,
-        parent,
-        dataSources,
-        customPermissions,
-        info?.variableValues
-      ));
-    },
+    readOnly: resolveReadOnly,
     isMultilingual: async (_source, { input }, { dataSources }) => {
       return input ?? false;
     },
@@ -2088,6 +2091,7 @@ export const baseResolver: Resolvers<ContextValue> = {
     },
   },
   PanelRelationMetaData: {
+    readOnly: resolveReadOnly,
     label: async (_source, { input }, { dataSources }) => {
       return input ? input : 'no-input';
     },

@@ -1899,6 +1899,7 @@ export const baseSchema = gql`
   }
 
   type PanelRelationMetaData {
+    readOnly(input: [String!]): Boolean
     label(input: String!): String!
     key(input: String!): String!
     unit(input: Unit!): Unit!
