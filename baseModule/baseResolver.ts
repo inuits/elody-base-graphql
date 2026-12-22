@@ -5,10 +5,6 @@ import {
   type OptionImagesConfig,
 } from '../helpers/optionImages';
 import {
-  attachOptionImages,
-  type OptionImagesConfig,
-} from '../helpers/optionImages';
-import {
   isMetaDataRelation,
   parseIdToGetMoreData,
   parseRelationTypesForEntityType,

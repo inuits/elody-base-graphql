@@ -483,10 +483,9 @@ describe('resolveIntialValueRelations from the related entity', () => {
       relations: [{ type: 'ref_authors', key: 'PERS-1' }],
     },
   };
+  const loadEntity = vi.fn(async (key: string) => entities[key]);
   const dataSources = {
-    CollectionAPI: {
-      getEntity: vi.fn(async (key: string) => entities[key]),
-    },
+    CollectionAPI: { getEntity: loadEntity, getRelationEntity: loadEntity },
   } as unknown as DataSources;
 
   const row = {
@@ -571,7 +570,7 @@ describe('resolveIntialValueRelations from the related entity', () => {
     );
 
     expect(value).toBe('De Metsiers (film)');
-    expect(dataSources.CollectionAPI.getEntity).toHaveBeenCalledTimes(1);
+    expect(loadEntity).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -581,7 +580,10 @@ describe('resolveIntialValueRelations with a link formatter', () => {
     'W-2': { id: 'W-2', type: 'work_word', metadata: [{ key: 'title', value: 'Het been' }] },
   };
   const dataSources = {
-    CollectionAPI: { getEntity: vi.fn(async (key: string) => works[key]) },
+    CollectionAPI: {
+      getEntity: vi.fn(async (key: string) => works[key]),
+      getRelationEntity: vi.fn(async (key: string) => works[key]),
+    },
   } as unknown as DataSources;
   const formatterSettings: any = {
     link: { work: { link: '/work/$value', value: 'id', label: 'title' } },
