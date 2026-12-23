@@ -62,6 +62,8 @@ export const getConfig = (config: Environment) => {
         config.features.supportsMultilingualMetadataEditing === undefined
           ? false
           : config.features.supportsMultilingualMetadataEditing,
+      deleteLinkedMediafilesByDefault:
+        config.features.deleteLinkedMediafilesByDefault ?? false,
     },
     customization: {
       applicationTitle: config.customization.applicationTitle,
