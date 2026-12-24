@@ -1858,6 +1858,7 @@ export const baseSchema = gql`
       input: CopyValueFromParentIntialValuesInput!
     ): CopyValueFromParentIntialValues!
     lockedTooltip(input: String): String
+    displayCondition: DisplayCondition
   }
 
   type CopyValueFromParentIntialValues {

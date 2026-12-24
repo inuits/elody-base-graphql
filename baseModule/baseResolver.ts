@@ -1846,6 +1846,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     hiddenField: async (_source, { input }, { dataSources }) => {
       return input as HiddenField;
     },
+    displayCondition: async (parent: unknown) => {
+      return parent as unknown as DisplayCondition;
+    },
     unit: async (_source, { input }, { dataSources }) => {
       return input;
     },
