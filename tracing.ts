@@ -1,5 +1,5 @@
 // Preloaded, so it runs before express and graphql are required:
-//   node --require base-graphql/dist/tracing.js dist/server
+//   node --require @elody/base-graphql/dist/tracing.js dist/server
 // (the Helm chart sets this in NODE_OPTIONS when OpenTelemetry is on).
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { resourceFromAttributes } from '@opentelemetry/resources';
