@@ -1,5 +1,5 @@
 /**
- * Logout is fire-and-forget towards Keycloak. If Keycloak is unreachable the
+ * The refresh path does not await logout. If Keycloak is unreachable the
  * failure must be logged, not thrown: a throw there is an unhandled rejection
  * and Node exits, taking the BFF down for every user.
  */

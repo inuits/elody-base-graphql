@@ -87,7 +87,7 @@ export function applyAuthEndpoints(
   app.get('/api/logout', async (req: any, res: any) => {
     logToken(undefined, `index /api/logout`);
     if (req.session.auth != null)
-      getManager(environment).logout(
+      await getManager(environment).logout(
         req.session.auth.accessToken,
         req.session.auth.refreshToken
       );

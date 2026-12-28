@@ -137,8 +137,9 @@ export class AuthManager {
       prompt: 'none',
     } as LogoutBody);
     if (_accessToken) {
-      fetch(`${this.oauthBaseUrl}${this.logoutEndpoint}`, {
+      await fetch(`${this.oauthBaseUrl}${this.logoutEndpoint}`, {
         method: 'POST',
+        timeout: 5000,
         headers: {
           Authorization: _accessToken,
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -150,7 +151,7 @@ export class AuthManager {
           logUser(_accessToken);
         })
         .catch((error: any) => {
-          // fire-and-forget: a throw here is an unhandled rejection that exits Node
+          // the refresh path does not await this: a throw would be an unhandled rejection that exits Node
           console.error('AUTH | LOGOUT KEYCLOAK | Logout failed:', error);
         });
     }
