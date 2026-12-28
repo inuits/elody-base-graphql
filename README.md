@@ -8,7 +8,7 @@
 
 The foundation module for every Elody GraphQL service. It boots an Apollo Server on top of Express, wires in the shared `baseModule` schema, handles Keycloak/OAuth session auth, ships the default REST endpoints (upload, download, export, health, version, app configs, auth, SEO, Prometheus), and exposes the `AuthRESTDataSource` base class that every other module extends.
 
-Client GraphQL services import the `start()` function from this package, pass a `customModuleConfig` (with additional modules and data sources — e.g. from `mediafile-module`, `import-module`, `advanced-filters-module`), and get a fully wired server.
+Client GraphQL services import the `start()` function from this package, pass a `customModuleConfig` (with additional modules and data sources — e.g. from `@elody/mediafile-module`, `@elody/import-module`, `advanced-filters-module`), and get a fully wired server.
 
 ## Quick start
 
@@ -86,7 +86,7 @@ default `meta.queries` and appends the base routes. Annotate the array to get
 checking and autocomplete while writing it:
 
 ```ts
-import { getRoutesObject, type Route } from 'base-graphql';
+import { getRoutesObject, type Route } from '@elody/base-graphql';
 
 export const myRoutes: Route[] = [
   {
@@ -101,7 +101,7 @@ export const myRoutes: Route[] = [
 `Route` is `path`, `name`, `component`, `redirect`, `children` and `meta`.
 `name`, `component`, `type` and `entityType` are `string` on purpose — each
 client generates its own `RouteNames` / `Entitytyping` / `Collection` enums, and
-those are not assignable to base-graphql's copies.
+those are not assignable to @elody/base-graphql's copies.
 
 `RouteMeta` — every field optional:
 
@@ -237,9 +237,9 @@ Extends Apollo's `RESTDataSource`. Injects the current session's bearer token, r
 `baseGraphql` is the entry point of every GraphQL service. Client services call `start()` and spread in any additional modules:
 
 ```ts
-import start, { ElodyModuleConfig } from 'base-graphql';
-import { mediafileElodyConfig } from 'mediafile-module';
-import { importModule, ImportAPI } from 'import-module';
+import start, { ElodyModuleConfig } from '@elody/base-graphql';
+import { mediafileElodyConfig } from '@elody/mediafile-module';
+import { importModule, ImportAPI } from '@elody/import-module';
 import { advancedFiltersElodyConfig } from 'advanced-filters-module';
 import customTranslations from './translations';
 import appConfig from './appConfig';
@@ -342,7 +342,7 @@ Endpoint defaults have Keycloak's URL shape but any OIDC-compliant IdP (Auth0, O
 The server's traces and console logs come from `tracing.ts`, which has to load before `express` and `graphql` are required. Preload it, for example from `NODE_OPTIONS` (the Helm chart does this when OpenTelemetry is on):
 
 ```bash
-NODE_OPTIONS="--require base-graphql/dist/tracing.js" node dist/server
+NODE_OPTIONS="--require @elody/base-graphql/dist/tracing.js" node dist/server
 ```
 
 | Env var | Description |
