@@ -278,6 +278,12 @@
         "cancel": "Annuleren",
         "title": "Afmelden"
       },
+      "delete-relation": {
+        "title": "Koppeling verwijderen",
+        "message": "Weet je zeker dat je de koppeling met dit item wilt verwijderen? Het item zelf blijft bestaan.",
+        "confirm": "Koppeling verwijderen",
+        "cancel": "Annuleren"
+      },
       "delete-relations": {
         "message": "Weet je zeker dat je de relatielinks met de geselecteerde items wilt verwijderen?",
         "confirm": "Bevestigen",

@@ -284,6 +284,12 @@
         "cancel": "Cancel",
         "title": "Logout"
       },
+      "delete-relation": {
+        "title": "Delete link",
+        "message": "Are you sure you want to delete the link with this item? The item itself is kept.",
+        "confirm": "Delete link",
+        "cancel": "Cancel"
+      },
       "delete-relations": {
         "message": "Are you sure you want to delete relation links with the selected items?",
         "confirm": "Confirm",
