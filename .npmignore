@@ -7,3 +7,4 @@
 !*.schema.ts
 !*.queries.ts
 !helpers/relationCasing.ts
+/pnpm-workspace.yaml
