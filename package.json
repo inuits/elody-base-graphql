@@ -1,6 +1,6 @@
 {
   "name": "@elody/base-graphql",
-  "version": "0.11.0-redesign.43",
+  "version": "0.11.0-redesign.44",
   "license": "MIT",
   "main": "./main.ts",
   "scripts": {
