@@ -72,7 +72,7 @@ import type {
   ElodyDataSourceClass,
   ElodyEndpoint,
 } from './helpers/elodyModule';
-import { setId, setType } from './parsers/entity';
+import { applyTypesenseHighlights, setId, setType } from './parsers/entity';
 import { createCspMiddleware } from './helpers/contentSecurityPolicyHelper';
 import { ElodyInstance, ElodyInstanceOptions } from './elodyInstance';
 import { TranscodeService } from './sources/transcode';
@@ -133,6 +133,7 @@ export {
   entityFormats,
   proxyEntityInFormat,
   createCspMiddleware,
+  applyTypesenseHighlights,
   setId,
   setType,
   TranscodeService,
