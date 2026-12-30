@@ -737,6 +737,8 @@
       "simple-search": "Globaal zoeken in {applicationTitle}",
       "noresult": "Geen resultaten gevonden voor je filters",
       "noresult-nofilters": "Geen resultaten gevonden",
+      "load-failed": "De resultaten konden niet geladen worden",
+      "retry": "Probeer opnieuw",
       "asset-library": "Zoek asset library...",
       "mediafile-library": "Zoek Mediafiles...",
       "tipMap": "Pas filters aan, verwijder ze of verplaats de kaart om resultaten te zien",
@@ -744,6 +746,7 @@
       "search-placeholder": "Zoek…",
       "hint-search": "Zoeken",
       "hint-close": "Sluiten",
+      "hint-open": "Zoeken openen vanaf elke pagina",
       "all-types": "Alle types",
       "types-active": "{active} van {total} types"
     },

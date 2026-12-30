@@ -747,6 +747,8 @@
       "simple-search": "Global search in {applicationTitle}",
       "noresult": "No results match your filters",
       "noresult-nofilters": "No results found",
+      "load-failed": "The results could not be loaded",
+      "retry": "Try again",
       "asset-library": "Search Asset Library...",
       "mediafile-library": "Search Mediafiles...",
       "tipMap": "Try adjusting or removing filters, or moving to another area to see results",
@@ -754,6 +756,7 @@
       "search-placeholder": "Search…",
       "hint-search": "Search",
       "hint-close": "Close",
+      "hint-open": "Open search from any page",
       "all-types": "All types",
       "types-active": "{active} of {total} types"
     },
