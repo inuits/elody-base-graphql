@@ -2459,12 +2459,18 @@ export const baseSchema = gql`
     limit: Int
   }
 
+  type ResultLabel {
+    id: String!
+    label: String!
+  }
+
   type EntitiesResults {
     results: [Entity]
     facets: JSON
     sortKeys(sortItems: [String]): [String]
     count: Int
     limit: Int
+    resultLabels: [ResultLabel!]
   }
 
   input DeleteEntitiesInput {
