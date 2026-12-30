@@ -178,6 +178,10 @@ export class ElodyInstance {
       validationRules: [
         depthLimit(this.environment?.apollo.maxQueryDepth || 15),
       ],
+      validationOptions: {
+        maxFragmentReuseWork:
+          this.environment?.apollo.maxFragmentReuseWork || 250000,
+      },
       introspection: this.environment?.apollo.introspection || false,
       plugins: [authExtensionPlugin, operationNamePlugin],
       nodeEnv: this.environment.environment,

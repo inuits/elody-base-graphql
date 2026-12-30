@@ -298,6 +298,7 @@ start({
 | `playground` | `boolean` | Enable the GraphQL playground. |
 | `tokenLogging` | `'true' \| 'false'` | Log user tokens in the container (string flag — legacy). |
 | `maxQueryDepth` | `number` | Query depth limit. Default `10` (falls back to `15` if unset). |
+| `maxFragmentReuseWork` | `number` | Limit on the work of reusing fragments in one query (graphql >= 16.16). Default `250000`. |
 
 ### `oauth`
 
