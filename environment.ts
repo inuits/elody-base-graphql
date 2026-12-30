@@ -52,6 +52,8 @@ export const baseEnvironment: Environment = {
     playground: process.env.APOLLO_PLAYGROUND === 'true',
     tokenLogging: process.env.APOLLO_TOKEN_LOGGING || 'false',
     maxQueryDepth: Number(process.env.APOLLO_MAX_QUERY_DEPTH) || 15,
+    maxFragmentReuseWork:
+      Number(process.env.APOLLO_MAX_FRAGMENT_REUSE_WORK) || undefined,
   },
   environment: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT) || 4000,

@@ -36,6 +36,7 @@ vi.mock('@as-integrations/express4', () => ({
   ),
 }));
 
+import { ApolloServer } from '@apollo/server';
 import { ElodyInstance } from '../elodyInstance';
 import { defineElodyModule, requireSettings } from '../helpers/elodyModule';
 
@@ -87,6 +88,24 @@ describe('ElodyInstance.buildApp', () => {
 
   it('mounts the frontend catch-all last', () => {
     expect(app._router.stack.at(-1).route?.path).toBe('*');
+  });
+});
+
+describe('ElodyInstance query limits', () => {
+  it('passes the configured fragment reuse limit to Apollo Server', async () => {
+    await new ElodyInstance({
+      appConfig: {
+        environment: 'production',
+        apollo: { maxFragmentReuseWork: 300000 },
+        api: { promUrl: 'no-prom' },
+        features: { SEO: false },
+      } as any,
+      modules: [],
+    }).buildApp();
+
+    expect(vi.mocked(ApolloServer).mock.lastCall?.[0]).toMatchObject({
+      validationOptions: { maxFragmentReuseWork: 300000 },
+    });
   });
 });
 

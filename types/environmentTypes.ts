@@ -22,6 +22,7 @@ export interface Environment {
     playground: boolean;
     tokenLogging: string;
     maxQueryDepth: number;
+    maxFragmentReuseWork?: number;
   };
   port: number | string;
   environment: string;
@@ -164,6 +165,7 @@ export interface FullyOptionalEnvironmentInput {
     playground?: boolean;
     tokenLogging?: string;
     maxQueryDepth?: number;
+    maxFragmentReuseWork?: number;
   };
   port?: number | string;
   environment?: string;

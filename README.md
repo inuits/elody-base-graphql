@@ -298,6 +298,7 @@ start({
 | `playground` | `boolean` | Enable the GraphQL playground. |
 | `tokenLogging` | `'true' \| 'false'` | Log user tokens in the container (string flag — legacy). |
 | `maxQueryDepth` | `number` | Query depth limit. Default `10` (falls back to `15` if unset). |
+| `maxFragmentReuseWork` | `number` | How much repeated fragment expansion one operation may contain (env: `APOLLO_MAX_FRAGMENT_REUSE_WORK`). Enforced by graphql 16.16.0 and up, which defaults to 50,000. |
 
 ### `oauth`
 

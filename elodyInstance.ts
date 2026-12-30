@@ -5,7 +5,7 @@ import express, { Express } from 'express';
 import compression from 'compression';
 import http from 'http';
 import path from 'path';
-import { ApolloServer } from '@apollo/server';
+import { ApolloServer, type ApolloServerOptions } from '@apollo/server';
 import { createApplication, Application } from 'graphql-modules';
 import { applySEOEndpoint } from './endpoints/seoEndpoint';
 import { baseFields } from './sources/forms';
@@ -51,6 +51,9 @@ import { createServer as createViteServer, ViteDevServer } from 'vite';
 import depthLimit from 'graphql-depth-limit';
 import { enableCors } from './helpers/corsHelper';
 import { enableContentSecurityPolicy } from './helpers/contentSecurityPolicyHelper';
+
+// graphql only types maxFragmentReuseWork from 16.16.0 on; older versions ignore it.
+type ValidationOptions = ApolloServerOptions<ContextValue>['validationOptions'];
 
 export interface ElodyInstanceOptions {
   appConfig: FullyOptionalEnvironmentInput;
@@ -178,6 +181,9 @@ export class ElodyInstance {
       validationRules: [
         depthLimit(this.environment?.apollo.maxQueryDepth || 15),
       ],
+      validationOptions: {
+        maxFragmentReuseWork: this.environment?.apollo.maxFragmentReuseWork,
+      } as ValidationOptions,
       introspection: this.environment?.apollo.introspection || false,
       plugins: [authExtensionPlugin, operationNamePlugin],
       nodeEnv: this.environment.environment,
