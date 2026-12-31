@@ -1858,6 +1858,7 @@ export const baseSchema = gql`
       input: CopyValueFromParentIntialValuesInput!
     ): CopyValueFromParentIntialValues!
     lockedTooltip(input: String): String
+    hideWhenEmpty(input: Boolean): Boolean
     displayCondition: DisplayCondition
   }
 
@@ -1920,6 +1921,7 @@ export const baseSchema = gql`
     showOnlyInEditMode(input: Boolean): Boolean
     colSpan(input: String): String!
     infoPanel(title: String, content: String): InfoPanel
+    hideWhenCoveredBy(input: String): String
   }
 
   type PanelRelationRootData {

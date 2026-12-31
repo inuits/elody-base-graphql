@@ -1846,6 +1846,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     hiddenField: async (_source, { input }, { dataSources }) => {
       return input as HiddenField;
     },
+    hideWhenEmpty: async (_source, { input }) => {
+      return input ?? false;
+    },
     displayCondition: async (parent: unknown) => {
       return parent as unknown as DisplayCondition;
     },
@@ -2076,6 +2079,9 @@ export const baseResolver: Resolvers<ContextValue> = {
     infoPanel: async (_source, { title, content }) => {
       if (!content) return null;
       return { title: title ?? '', content };
+    },
+    hideWhenCoveredBy: async (_source, { input }) => {
+      return input ?? null;
     },
   },
   PanelRelationRootData: {
