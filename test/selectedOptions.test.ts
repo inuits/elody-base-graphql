@@ -262,6 +262,19 @@ describe('buildSelectedOptionsRequest', () => {
     });
   });
 
+  it('asks for every linked item when there are more than one page of them', () => {
+    const linked = Array.from({ length: 25 }, (_, i) => ({
+      key: `GN-${i}`,
+      type: 'ref_genres',
+    }));
+    const request = buildSelectedOptionsRequest(
+      fields.genreTypeField,
+      production,
+      { ref_genres: linked }
+    );
+    expect(request?.limit).toBe(25);
+  });
+
   it('leaves it to the PWA when no entity type is known', () => {
     expect(
       build({

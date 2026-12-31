@@ -105,6 +105,9 @@ const withRelationTypes = (field: FieldConfig): FieldConfig => {
   };
 };
 
+const linkedCount = (relations: unknown): number =>
+  Array.isArray(relations) ? relations.length : 0;
+
 export const buildSelectedOptionsRequest = (
   fieldConfig: FieldConfig | undefined,
   entity: any,
@@ -155,7 +158,7 @@ export const buildSelectedOptionsRequest = (
   if (!type) return undefined;
   return {
     type,
-    limit: 20,
+    limit: Math.max(20, linkedCount(relationValues[relationType])),
     skip: 1,
     searchValue: field.optionsOrderByKey
       ? {
